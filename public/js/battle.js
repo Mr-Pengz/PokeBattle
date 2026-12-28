@@ -1,5 +1,5 @@
 // Schermata di lotta: interpreta il protocollo del motore, anima la scena e raccoglie le scelte.
-import { D, h, icon, typeChip, species, sprite, preload, effect, toID, settings, saveSettings, TYPE_IT, TYPE_COLOR, STAT_IT, modal, confirmBox, toast } from './data.js';
+import { D, h, icon, typeChip, species, sprite, preload, effect, toID, settings, saveSettings, TYPE_IT, TYPE_COLOR, STAT_IT, STAT_ID, modal, confirmBox, toast, press } from './data.js';
 import * as T from './text.js';
 import { FX } from './fx.js';
 import { cry, sfx } from './audio.js';
@@ -26,17 +26,17 @@ export class BattleView {
 		this.slots = [0, 1].map(side => pos[side === this.me ? 'me' : 'foe'].map(([x, y], i) => {
 			const img = h('img.spr', { alt: '', draggable: false }), anim = h('div.anim', null, img);
 			const el = h('div.slot', { style: `left:${x}%;bottom:${y}%` }, h('div.shadow'), anim);
-			const hud = h('button.hud', { type: 'button', onclick: e => { e.stopPropagation(); this.inspect(side, i); } });
+			const hud = h('button.hud', { type: 'button', onclick: e => { e.stopPropagation(); if (!this.goBack()) this.inspect(side, i); } });
 			el.hidden = hud.hidden = true;
 			return { el, anim, img, hud, side, i, mine: side === this.me, x, y };
 		}));
 		const mine = this.slots[this.me], foes = this.slots[1 - this.me];
-		this.cv = h('canvas.fx'); this.info = h('div.info'); this.big = h('div.big', { 'aria-live': 'polite' }); this.emo = h('div.emo');
+		this.cv = h('canvas.fx'); this.info = h('div.info'); this.big = h('div.over', { 'aria-live': 'polite' }); this.emo = h('div.emo');
 		this.cam = h('div.cam', null, h('div.bg'), h('div.plat.foe'), h('div.plat.me'), [...foes].reverse().map(s => s.el), mine.map(s => s.el), this.cv);
-		this.scene = h('div.scene', { class: 'bg' + (seed % 5), onclick: () => this.skip() }, this.cam,
+		this.scene = h('div.scene', { class: 'bg' + (seed % 5), onclick: () => this.goBack() || this.skip() }, this.cam,
 			h('div.huds.foe', null, foes.map(s => s.hud)), h('div.huds.me', null, mine.map(s => s.hud)), this.info, this.emo, this.big,
 			h('button.menu', { type: 'button', 'aria-label': 'Menu', onclick: e => { e.stopPropagation(); this.menu(); } }, '☰'));
-		this.msg = h('div.msg', { 'aria-live': 'polite', onclick: () => this.skip() }, h('p')); this.panel = h('div.panel'); this.side = h('ol.live', { 'aria-hidden': 'true' });
+		this.msg = h('div.msg', { 'aria-live': 'polite', onclick: () => this.goBack() || this.skip() }, h('p')); this.panel = h('div.panel'); this.side = h('ol.live', { 'aria-hidden': 'true' });
 		this.root.replaceChildren(h('div.battle', { class: this.double ? 'dbl' : '' }, h('div.top', null, this.scene, this.msg), h('div.low', null, this.panel, this.side)));
 		this.fx = new FX(this.cv); this.fx.speed = settings.speed;
 		this.ro = new ResizeObserver(() => { for (const s of this.slots.flat()) this.fit(s); }); this.ro.observe(this.scene);
@@ -409,6 +409,24 @@ export class BattleView {
 		while (c.length) { const x = c.pop(); if (x === 'pass') continue; if (x.startsWith('switch')) this.pick.sw.delete(x.split(' ')[1] - 1); else if (/ (mega|ultra|zmove|terastallize)$/.test(x)) this.pick.used = null; break; }
 		this.next();
 	}
+	// Nella scelta del cambio, toccare la scena torna indietro.
+	goBack() { const b = this.back; if (!b?.el.isConnected || this.busy) return false; this.back = null; b.fn(); return true; }
+	// Riquadro informativo sopra la scena, visibile finché si tiene premuto.
+	peek(...kids) { sfx('tap'); const el = h('div.peek', null, kids); this.scene.append(el); return () => el.remove(); }
+	peekMon(m) {
+		const r = m.req, st = r.stats || {}, ab = r.ability || r.baseAbility;
+		const num = (l, v) => h('span', null, h('small', null, l), h('b', null, v));
+		return this.peek(h('div.pkt', null, h('h2', null, m.sp.i), h('b', null, m.status === 'fnt' ? 'Esausto' : `${m.hp}/${m.max} PS`)), h('div.pty', null, this.types(m).map(typeChip)),
+			h('div.pst.two', null, num('Abilità', T.abilName(ab)), num('Strumento', r.item ? T.itemName(r.item) : 'Nessuno')),
+			h('div.pst.five', null, STAT_ID.slice(1).map((k, i) => num(STAT_IT[i + 1], st[k]))),
+			h('div.pmv', null, r.moves.map(x => { const d = D.moves[toID(x)] || D.moves[toID(x).replace(/\d+$/, '')]; return d && h('span', { style: `--c:${TYPE_COLOR[d.t]}` }, h('b', null, d.i), h('small', null, d.c === 'T' ? 'Stato' : `${d.c === 'P' ? 'Fis.' : 'Spec.'} ${d.p > 1 ? d.p : '—'}`)); })));
+	}
+	peekMove(d, type, tag, pp) {
+		const num = (l, v) => h('span', null, h('small', null, l), h('b', null, v));
+		return this.peek(h('h2', null, d.i), h('div', null, typeChip(type), tag && h('b', null, tag)),
+			h('div.pst', null, num('Categoria', d.c === 'T' ? 'Stato' : d.c === 'P' ? 'Fisica' : 'Speciale'), num('Potenza', d.p > 1 ? d.p : '—'), num('Precisione', d.a ? d.a + '%' : '—'), pp && num('PP', pp)),
+			h('p', null, d.x || 'Nessun effetto aggiuntivo.'));
+	}
 	get isFirst() { return this.pick.c.every(x => x === 'pass'); }
 	head(t, back) { return h('div.phead', null, back && h('button.btn.ghost.sm', { type: 'button', onclick: back }, '‹ Indietro'), h('span', null, t), !this.cpu && h('span.oppok', { hidden: !this.opp }, `✓ ${this.names[1 - this.me]} ha scelto`)); }
 	live(side) { return this.slots[side].map(s => ({ s, m: this.sides[side].active[s.i] })).filter(x => x.m && !x.m.gone); }
@@ -421,15 +439,17 @@ export class BattleView {
 			let type = d.t; if (m.id === 'terablast') type = me.tera || (P.gim && a.canTerastallize) || type;
 			const best = d.c === 'T' ? null : Math.max(...foes.map(f => effect(type, this.types(f.m))));
 			const tag = best === null || !foes.length ? '' : best === 0 ? 'Nessun effetto' : best > 1 ? 'Superefficace' : best < 1 ? 'Poco efficace' : 'Efficace';
-			const p = zm ? 0 : d.p, det = d.c === 'T' ? 'Stato' : `${d.c === 'P' ? 'Fis.' : 'Spec.'} ${p > 1 ? p : ''} · ${d.a ? d.a + '%' : 'sicura'}`;
-			return h('button.mv', { type: 'button', disabled: !!(m.disabled || (z && !zm)), style: `--c:${TYPE_COLOR[type]}`, title: d.x || '', onclick: () => this.chooseMove(i, k, zm ? zm.target : m.target, P.gim && g ? g[0] : '') },
+			const pp = m.pp !== undefined ? `${m.pp}/${m.maxpp}` : '';
+			const off = !!(m.disabled || (z && !zm));
+			return press(h('button.mv', { type: 'button', 'aria-disabled': String(off), style: `--c:${TYPE_COLOR[type]}` },
 				h('span.mt', null, TYPE_IT[type]), h('b', null, d.i || m.move),
-				h('span.mi', null, h('em', { class: settings.details ? '' : best > 1 ? 'good' : best < 1 && best !== null ? 'bad' : '' }, settings.details ? det : tag), m.pp !== undefined && h('span.pp', null, `PP ${m.pp}/${m.maxpp}`)));
+				h('span.mi', null, h('em', { class: best > 1 ? 'good' : best < 1 && best !== null ? 'bad' : '' }, tag || 'Stato'), pp && h('span.pp', null, 'PP ' + pp))),
+				() => off ? toast('Questa mossa non si può usare ora.') : this.chooseMove(i, k, zm ? zm.target : m.target, P.gim && g ? g[0] : ''), () => this.peekMove(d, type, tag, pp));
 		});
 		this.panel.replaceChildren(this.head(`Cosa deve fare ${me.sp.i}?`, this.isFirst ? null : () => this.undoSlot()), h('div.mvs', { class: a.moves.length === 1 ? 'one' : '' }, btns),
 			h('div.acts', null, h('button.act.sw', { type: 'button', disabled: a.trapped || !this.bench().length, onclick: () => this.switcher(i) }, h('span.ball'), a.trapped ? 'Intrappolato' : 'Pokémon'),
-				g && h('button.act.gim', { type: 'button', class: g[0] + (P.gim ? ' on' : ''), 'aria-pressed': String(P.gim), style: g[0] === 'terastallize' ? `--c:${TYPE_COLOR[a.canTerastallize]}` : '', onclick: () => { P.gim = !P.gim; sfx('tap'); this.moves(i); } }, g[1]),
-				h('button.act.inf', { type: 'button', onclick: () => { settings.details = !settings.details; saveSettings(); this.moves(i); } }, settings.details ? 'Efficacia' : 'Dettagli')));
+				g && h('button.act.gim', { type: 'button', class: g[0] + (P.gim ? ' on' : ''), 'aria-pressed': String(P.gim), style: g[0] === 'terastallize' ? `--c:${TYPE_COLOR[a.canTerastallize]}` : '', onclick: () => { P.gim = !P.gim; sfx('tap'); this.moves(i); } }, g[1])),
+			this.turn < 2 && h('p.hint', null, 'Tieni premuta una mossa per vederne i dettagli.'));
 	}
 	chooseMove(i, k, target, gim) {
 		const done = loc => { if (gim) this.pick.used = gim; this.push(`move ${k + 1}${loc ? ' ' + loc : ''}${gim ? ' ' + gim : ''}`); };
@@ -445,16 +465,15 @@ export class BattleView {
 			return h('button.tgt', { type: 'button', class: x.loc < 0 ? 'ally' : '', onclick: () => done(x.loc) }, icon(x.m.sp), h('b', null, x.m.sp.i), h('small', null, x.loc < 0 ? (x.s.i === i ? 'Sé stesso' : 'Alleato') : e > 1 ? 'Superefficace' : e === 0 ? 'Nessun effetto' : e < 1 ? 'Poco efficace' : 'Avversario'), hpBar(x.m));
 		})));
 	}
-	switcher(i, force, rev, sel) {
+	switcher(i, force, rev) {
 		const ok = new Set(this.bench(rev).map(x => x.i)), go = k => { this.pick.sw.add(k); this.push(`switch ${k + 1}`); };
-		const row = this.team.map((m, k) => h('button.pk', { type: 'button', class: (sel === k ? 'sel ' : '') + (ok.has(k) ? '' : 'no'), onclick: () => { if (sel === k && ok.has(k)) return go(k); sfx('tap'); this.switcher(i, force, rev, k); } },
-			icon(m.sp), h('span.pkb', null, h('b', null, m.sp.i), h('span.pkh', null, hpBar(m), m.status === 'fnt' ? h('small', null, 'Esausto') : m.req.active ? h('small', null, 'In campo') : ST[m.status] ? h('b.st', { style: `--c:${ST[m.status][1]}` }, ST[m.status][0]) : h('small', null, `${m.hp}/${m.max}`)))));
-		const m = this.team[sel];
-		this.panel.replaceChildren(this.head(rev ? 'Chi vuoi rianimare?' : force ? 'Chi mandi in campo?' : 'Scegli un Pokémon', force ? (this.isFirst ? null : () => this.undoSlot()) : () => this.moves(i)), h('div.pks', null, row),
-			m ? h('div.pkd', null, h('div', null, h('div', null, m.sp.t.map(typeChip), h('small', null, ` ${T.abilName(m.req.ability || m.req.baseAbility)} · ${m.req.item ? T.itemName(m.req.item) : 'Nessuno strumento'}`)),
-				h('div.pkm', null, m.req.moves.map(x => { const d = D.moves[toID(x)] || D.moves[toID(x).replace(/\d+$/, '')]; return d && h('span', { style: `--c:${TYPE_COLOR[d.t]}` }, d.i); }))),
-				h('button.btn.red', { type: 'button', disabled: !ok.has(sel), onclick: () => go(sel) }, ok.has(sel) ? (rev ? 'Rianima' : 'In campo!') : 'Non può'))
-				: h('p.hint', null, 'Tocca un Pokémon per i dettagli. Toccalo di nuovo per mandarlo in campo.'));
+		const why = (m, k) => this.pick.sw.has(k) ? 'è già stato scelto' : m.req.active ? 'è già in campo' : m.status === 'fnt' ? 'è esausto' : 'non è esausto';
+		const row = this.team.map((m, k) => press(h('button.pk', { type: 'button', class: ok.has(k) ? '' : 'no' },
+			icon(m.sp), h('span.pkb', null, h('b', null, m.sp.i), h('span.pkh', null, hpBar(m), m.status === 'fnt' ? h('small', null, 'Esausto') : m.req.active ? h('small', null, 'In campo') : ST[m.status] ? h('b.st', { style: `--c:${ST[m.status][1]}` }, ST[m.status][0]) : h('small', null, `${m.hp}/${m.max}`)))),
+			() => ok.has(k) ? go(k) : toast(`${m.sp.i} ${why(m, k)}.`), () => this.peekMon(m)));
+		const fn = force ? (this.isFirst ? null : () => this.undoSlot()) : () => this.moves(i), el = this.head(rev ? 'Chi vuoi rianimare?' : force ? 'Chi mandi in campo?' : 'Scegli un Pokémon', fn);
+		this.back = fn && { el, fn };
+		this.panel.replaceChildren(el, h('div.pks', null, row), h('p.hint', null, `Tocca per ${rev ? 'rianimarlo' : 'mandarlo in campo'}, tieni premuto per le info.${fn ? ' Tocca la scena per tornare indietro.' : ''}`));
 	}
 	preview() {
 		const need = Math.min(this.double ? 2 : 1, this.team.length), sel = [];
@@ -462,10 +481,10 @@ export class BattleView {
 		this.scene.classList.add('pre');
 		this.big.replaceChildren(h('div.vs', null, h('div.vst.foe', null, h('b', null, this.names[1 - this.me]), row([...this.sides[1 - this.me].mons.values()])), h('span.vsx', null, 'VS'), h('div.vst.me', null, h('b', null, this.names[this.me]), row(this.team))));
 		this.say(need > 1 ? 'Scegli i due Pokémon che iniziano la lotta!' : 'Scegli chi inizia la lotta!');
-		const tap = k => { sfx('tap'); const j = sel.indexOf(k); if (j >= 0) sel.splice(j, 1); else { if (sel.length >= need) sel.shift(); sel.push(k); } draw(); };
+		const tap = k => { sfx('tap'); const j = sel.indexOf(k); if (j >= 0) sel.splice(j, 1); else sel.push(k); if (sel.length === need) this.commit('team ' + [...new Set([...sel, ...this.team.keys()])].map(x => x + 1).join('')); else draw(); };
 		const draw = () => this.panel.replaceChildren(this.head(need > 1 ? `Primi in campo (${sel.length}/2)` : 'Primo in campo'),
-			h('div.pks', null, this.team.map((m, k) => h('button.pk', { type: 'button', class: sel.includes(k) ? 'sel' : '', onclick: () => tap(k) }, icon(m.sp), h('span.pkb', null, h('b', null, m.sp.i), h('span', null, m.sp.t.map(typeChip))), sel.includes(k) && h('b.ord', null, sel.indexOf(k) + 1)))),
-			h('button.btn.red.wide', { type: 'button', disabled: sel.length < need, onclick: () => this.commit('team ' + [...new Set([...sel, ...this.team.keys()])].map(x => x + 1).join('')) }, 'Inizia la lotta'));
+			h('div.pks', null, this.team.map((m, k) => press(h('button.pk', { type: 'button', class: sel.includes(k) ? 'sel' : '' }, icon(m.sp), h('span.pkb', null, h('b', null, m.sp.i), h('span', null, m.sp.t.map(typeChip))), sel.includes(k) && h('b.ord', null, sel.indexOf(k) + 1)), () => tap(k), () => this.peekMon(m)))),
+			h('p.hint', null, need > 1 ? 'Tocca i due che iniziano: al secondo parte la lotta. Tieni premuto per le info.' : 'Tocca chi inizia: la lotta parte subito. Tieni premuto per le info.'));
 		draw();
 	}
 	result() {

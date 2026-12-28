@@ -51,7 +51,7 @@ function lobby() {
 		h('header.lhd', null, h('button.btn.ghost.sm', { onclick: () => confirmBox('Vuoi uscire dalla stanza?', 'Esci', leaveRoom) }, '‹ Esci'),
 			h('div.rules', null, [o.double ? 'Doppio' : 'Singolo', o.legends ? 'Leggendari sì' : 'Niente leggendari', o.full ? 'Squadra completa' : 'Squadra rapida', `Max ${o.size}`].map(x => h('span', null, x))),
 			!r.cpu && h('button.btn.blue.sm', { onclick: share }, `Invita · ${r.code}`)), st.players, st.builder.el,
-		h('footer.lft', null, h('button.btn.sm', { onclick: () => st.builder.teams() }, 'Salvate'), h('button.btn.sm', { onclick: () => st.builder.random() }, 'Casuale'), st.why, st.ready)));
+		h('footer.lft', null, h('button.btn.sm', { onclick: () => st.builder.teams() }, 'Salvate'), h('button.btn.sm', { onclick: () => st.builder.random() }, 'Casuale'), h('button.btn.sm', { onclick: () => st.builder.clear() }, 'Svuota'), st.why, st.ready)));
 	lobbyState();
 }
 function lobbyState() {

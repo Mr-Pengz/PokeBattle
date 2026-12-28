@@ -4,6 +4,7 @@
 const fs = require('fs'), path = require('path');
 const { Dex, Teams, toID } = require('pokemon-showdown/dist/sim');
 const describe = require('./describe');
+const IT_MOVES = require('./moves-it');
 const bottomPad = require('./png-pad');
 const ROOT = path.join(__dirname, '..');
 const CACHE = process.argv[2] || path.join(ROOT, '.cache');
@@ -193,7 +194,7 @@ function pickItem(sp, moves, ability) {
 
 	const moves = {};
 	for (const m of [...allMoves, dex.moves.get('struggle')]) {
-		const e = moves[m.id] = { n: m.name, i: itMoves[m.id] || m.name, t: m.type, c: m.category === 'Status' ? 'T' : m.category[0], p: m.basePower, a: m.accuracy === true ? 0 : m.accuracy, pp: m.pp, g: m.target, x: describe(m) || m.shortDesc || m.desc };
+		const e = moves[m.id] = { n: m.name, i: itMoves[m.id] || m.name, t: m.type, c: m.category === 'Status' ? 'T' : m.category[0], p: m.basePower, a: m.accuracy === true ? 0 : m.accuracy, pp: m.pp, g: m.target, x: IT_MOVES[m.id] || describe(m) || m.shortDesc || m.desc };
 		if (m.priority) e.r = m.priority;
 		if (m.isZ) e.z = 1;
 		if (m.flags.contact) e.k = 1;

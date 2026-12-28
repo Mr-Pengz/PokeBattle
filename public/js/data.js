@@ -51,6 +51,22 @@ export function sprite(sp, back) {
 const pre = new Map();
 export function preload(sp, back) { const { url } = sprite(sp, back); if (!pre.has(url)) { const im = new Image(); im.src = url; pre.set(url, im); } }
 
+// Tocco breve e pressione prolungata. hold() può restituire una funzione da chiamare al rilascio, o false per lasciare valido il tocco.
+export function press(el, tap, hold) {
+	let t, x, y, held = false, end;
+	const stop = () => { clearTimeout(t); removeEventListener('pointermove', move); removeEventListener('pointerup', stop); removeEventListener('pointercancel', stop); if (typeof end === 'function') end(); end = null; };
+	const move = e => { if (!held && Math.hypot(e.clientX - x, e.clientY - y) > 10) stop(); };
+	el.addEventListener('pointerdown', e => {
+		if (e.button || !e.isPrimary) return; stop(); held = false; x = e.clientX; y = e.clientY;
+		addEventListener('pointermove', move); addEventListener('pointerup', stop); addEventListener('pointercancel', stop);
+		t = setTimeout(() => { end = hold(e); held = end !== false; if (held) navigator.vibrate?.(12); }, 400);
+	});
+	el.addEventListener('keydown', () => { held = false; });
+	el.addEventListener('click', e => { if (held) { held = false; return; } tap(e); });
+	el.addEventListener('contextmenu', e => e.preventDefault());
+	return el;
+}
+
 let toastT;
 export function toast(m, ms = 3200) { const t = document.getElementById('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms); }
 export function modal(content, { onclose, cls = '' } = {}) {

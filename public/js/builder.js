@@ -1,5 +1,5 @@
 // Creazione della squadra: griglia del Pokédex, 6 posti e scheda di modifica.
-import { D, S, h, icon, typeChip, sprite, pool, fold, store, modal, toast, stats50, natureMod, TYPE_IT, TYPE_COLOR, STAT_IT, NATURES } from './data.js';
+import { D, S, h, icon, typeChip, sprite, pool, fold, store, modal, toast, confirmBox, press, stats50, natureMod, TYPE_IT, TYPE_COLOR, STAT_IT, NATURES } from './data.js';
 import { sfx } from './audio.js';
 
 const pre = id => S.presets[id], itemId = n => Object.keys(D.items).find(k => D.items[k].n === n) || '', abId = n => n.toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -9,7 +9,9 @@ const valid = t => Array.isArray(t) ? t.filter(p => p && S.presets[p.id]).slice(
 export class Builder {
 	constructor(opts, changed) {
 		this.opts = opts; this.changed = changed; this.team = valid(store.get('team', [])); this.f = { q: '', type: '', group: '', sort: 'dex' };
-		this.strip = h('div.strip'); this.grid = h('div.grid', { onclick: e => { const c = e.target.closest('.cell'); if (c) this.toggle(c.dataset.id); } });
+		this.strip = h('div.strip'); this.grid = h('div.grid');
+		const cell = e => e.target.closest('.cell')?.dataset.id;
+		press(this.grid, e => { const id = cell(e); if (id) this.toggle(id); }, e => { const i = this.team.findIndex(p => p.id === cell(e)); return i >= 0 && this.remove(i); });
 		const sel = (label, k, o) => h('select', { 'aria-label': label, onchange: e => { this.f[k] = e.target.value; this.filter(); } }, o.map(([v, t]) => h('option', { value: v }, t)));
 		this.empty = h('p.none', { hidden: true }, 'Nessun Pokémon trovato con questi filtri.');
 		this.el = h('div.builder', null, h('div.stick', null, this.strip,
@@ -30,7 +32,7 @@ export class Builder {
 	save() { store.set('team', this.team); this.draw(); }
 	draw() {
 		const n = Math.max(this.opts.size, this.team.length), ids = new Set(this.team.map(p => p.id));
-		this.strip.replaceChildren(...Array.from({ length: n }, (_, i) => { const p = this.team[i]; if (!p) return h('span.slotb.empty', { 'aria-hidden': 'true' }); const s = D.species[p.id], bad = (s.l && !this.opts.legends) || i >= this.opts.size; return h('button.slotb', { type: 'button', class: bad ? 'bad' : '', 'aria-label': `Modifica ${s.i}`, style: `--c:${TYPE_COLOR[s.t[0]]}`, onclick: () => this.edit(i) }, icon(s), h('span', null, s.i)); }));
+		this.strip.replaceChildren(...Array.from({ length: n }, (_, i) => { const p = this.team[i]; if (!p) return h('span.slotb.empty', { 'aria-hidden': 'true' }); const s = D.species[p.id], bad = (s.l && !this.opts.legends) || i >= this.opts.size; return press(h('button.slotb', { type: 'button', class: bad ? 'bad' : '', 'aria-label': `Modifica ${s.i}`, style: `--c:${TYPE_COLOR[s.t[0]]}` }, icon(s), h('span', null, s.i)), () => this.edit(i), () => this.remove(i)); }));
 		this.strip.style.setProperty('--n', n);
 		for (const [id, c] of this.cells) if (c.on !== ids.has(id)) { c.on = ids.has(id); c.classList.toggle('on', c.on); c.setAttribute('aria-pressed', String(c.on)); }
 		this.changed?.();
@@ -44,6 +46,8 @@ export class Builder {
 		}
 		this.save();
 	}
+	remove(i) { const [p] = this.team.splice(i, 1); sfx('tap'); toast(`${D.species[p.id].i} tolto dalla squadra.`, 1600); this.save(); }
+	clear() { if (this.team.length) confirmBox('Vuoi togliere tutti i Pokémon dalla squadra?', 'Svuota', () => { this.team = []; this.save(); }); }
 	random() {
 		const ok = [...this.cells.keys()].filter(id => !D.species[id].v && D.species[id].bst > 420), out = [], nums = new Set(); let mega = 0;
 		while (out.length < this.opts.size) { const id = ok[Math.floor(Math.random() * ok.length)], s = D.species[id]; if (nums.has(s.d) || (s.m && mega)) continue; if (s.m) mega = 1; nums.add(s.d); out.push(fresh(id)); }
@@ -76,7 +80,7 @@ export class Builder {
 				h('div.ebody', null, h('section', null, h('h3', null, 'Mosse'), h('div.mvs', null, Array.from({ length: Math.min(4, pool(p.id).length) }, (_, k) => { const m = D.moves[p.moves[k]]; return h('button.mv', { type: 'button', class: m ? '' : 'none', style: `--c:${m ? TYPE_COLOR[m.t] : '#8a93a5'}`, onclick: () => this.movePick(box, p, k, main) }, h('span.mt', null, m ? TYPE_IT[m.t] : 'Vuota'), h('b', null, m ? m.i : 'Scegli una mossa'), m && h('span.mi', null, h('em', null, m.c === 'T' ? 'Stato' : `${m.c === 'P' ? 'Fisica' : 'Speciale'} ${m.p > 1 ? m.p : ''}`), h('span.pp', null, 'Cambia'))); }))),
 					full ? h('section', null, h('h3', null, 'Allenamento'), h('div.flds', null, pick('Abilità', 'ability', base.a.map(a => [a, D.abilities[a]?.i || a])),
 						h('label.fld', null, h('small', null, 'Strumento'), h('button.pickb', { type: 'button', onclick: () => this.itemPick(box, p, main) }, D.items[p.item]?.i || 'Nessuno')), pick('Natura', 'nature', Object.keys(NATURES).map(n => [n, nat(n)])), !/^(ogerpon|terapagos)/.test(p.id) && pick('Teratipo', 'tera', [...Object.keys(D.types), 'Stellar'].map(t => [t, TYPE_IT[t]]))), h('p.hint', null, D.abilities[p.ability]?.x || ''))
-						: h('section', null, h('h3', null, 'Set pronto'), h('dl.setl', null, [['Abilità', D.abilities[c.ability]?.i], ['Strumento', D.items[c.item]?.i || 'Nessuno'], ['Natura', nat(c.nature)], ['Teratipo', TYPE_IT[c.tera]]].map(([a, b]) => h('div', null, h('dt', null, a), h('dd', null, b))))),
+						: h('section', null, h('h3', null, 'Set pronto'), h('dl.setl', null, [['Abilità', D.abilities[c.ability]?.i], ['Strumento', D.items[c.item]?.i || 'Nessuno'], ['Natura', nat(c.nature)], ['Teratipo', TYPE_IT[c.tera]]].map(([a, b]) => h('div', null, h('dt', null, a), h('dd', null, b)))), h('p.hint', null, 'Per cambiare anche questi, crea la stanza con Squadra: Completa.')),
 					h('section', null, h('h3', null, 'Statistiche al livello 50', full && h('span.evs', null, 'EV rimasti ', sum)), bars)),
 				h('footer', null, h('button.btn.ghost', { onclick: () => { this.team.splice(this.team.indexOf(p), 1); close(); } }, 'Togli'), h('button.btn', { onclick: () => { Object.assign(p, fresh(p.id)); main(); } }, 'Ripristina set'), h('button.btn.red', { onclick: () => close() }, 'Fatto')));
 			box.parentNode.scrollTop = 0;

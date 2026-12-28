@@ -1,0 +1,338 @@
+# Descrizioni scritte a mano per le mosse che describe.js non sa ricavare dai dati. Formato: id id id|testo
+aciddownpour alloutpummeling blackholeeclipse bloomdoom breakneckblitz continentalcrush corkscrewcrash devastatingdrake gigavolthavoc hydrovortex infernooverdrive neverendingnightmare savagespinout shatteredpsyche subzeroslammer supersonicskystrike tectonicrage twinkletackle|Mossa Z: la potenza dipende dalla mossa di partenza.
+aerialace aurasphere falsesurrender feintattack kowtowcleave magicalleaf magnetbomb shadowpunch shockwave smartstrike|Va sempre a segno.
+disarmingvoice swift|Va sempre a segno. Colpisce tutti gli avversari.
+acrobatics|Potenza doppia se chi la usa non ha uno strumento.
+acupressure|+2 a una statistica a caso di chi la usa o di un alleato.
+afteryou|Il bersaglio agisce subito dopo chi la usa.
+alluringvoice|Confonde il bersaglio se in questo turno ha aumentato una statistica.
+allyswitch|Chi la usa scambia posto con l’alleato. Se ripetuta può fallire.
+anchorshot spiritshackle|Colpisce e impedisce al bersaglio di essere sostituito.
+block meanlook spiderweb|Impedisce al bersaglio di essere sostituito.
+aquaring|Chi la usa recupera 1/16 dei PS massimi a ogni turno.
+aromatherapy healbell|Cura i problemi di stato di tutta la squadra.
+assist|Usa una mossa a caso di un compagno di squadra.
+assurance|Potenza doppia se il bersaglio ha già subito danni in questo turno.
+attract|Infatua un bersaglio del sesso opposto: può non riuscire ad attaccare.
+aurawheel|+1 Velocità a chi la usa. È Elettro o Buio secondo la forma di Morpeko.
+auroraveil|Dimezza i danni subiti dalla squadra per 5 turni. Funziona solo con la neve.
+autotomize|+2 Velocità a chi la usa, che perde 100 kg di peso.
+avalanche revenge|Agisce per ultima. Potenza doppia se il bersaglio ha appena ferito chi la usa.
+axekick|30%: può confondere. Se fallisce, chi la usa perde metà dei PS massimi.
+banefulbunker|Protegge dalle mosse per questo turno e avvelena chi colpisce con il contatto.
+barbbarrage|50%: può avvelenare. Potenza doppia se il bersaglio è già avvelenato.
+batonpass|Chi la usa viene sostituito e passa al compagno le modifiche alle statistiche.
+beakblast|Si scalda e colpisce per ultima. Chi tocca chi la usa prima del colpo resta scottato.
+beatup|Attaccano tutti i compagni in salute, un colpo ciascuno.
+belch|Si può usare solo dopo aver mangiato una bacca.
+bellydrum|Chi la usa perde metà dei PS massimi e porta l’Attacco al massimo.
+bestow|Chi la usa dà il proprio strumento al bersaglio.
+bide|Resiste per 2 turni, poi restituisce il doppio dei danni subiti.
+bleakwindstorm|30%: −1 Velocità agli avversari. Con la pioggia va sempre a segno.
+blizzard|10%: può congelare gli avversari. Con la neve va sempre a segno.
+bloodmoon gigatonhammer|Non si può usare per due turni di fila.
+bodypress|Calcola i danni con la Difesa di chi la usa al posto dell’Attacco.
+boltbeak fishiousrend|Potenza doppia se chi la usa agisce prima del bersaglio.
+bounce|Salta in alto al primo turno e colpisce al secondo. 30%: può paralizzare.
+brickbreak psychicfangs|Distrugge Riflesso, Schermoluce e Velaurora del bersaglio.
+brine|Potenza doppia se il bersaglio ha metà dei PS o meno.
+bugbite pluck|Mangia la bacca del bersaglio e ne ottiene l’effetto.
+burningbulwark|Protegge dagli attacchi per questo turno e scotta chi colpisce con il contatto.
+burningjealousy|Scotta gli avversari che in questo turno hanno aumentato una statistica.
+camouflage|Cambia il tipo di chi la usa secondo il terreno. Senza terreno: Normale.
+captivate|−2 Att. Speciale agli avversari del sesso opposto.
+ceaselessedge|Colpisce e sparge punte che feriscono chi entra in campo.
+celebrate happyhour splash|Non ha alcun effetto in lotta.
+charge|+1 Dif. Speciale. La prossima mossa Elettro di chi la usa ha potenza doppia.
+chillyreception|Fa nevicare per 5 turni, poi chi la usa viene sostituito.
+chloroblast steelbeam|Chi la usa perde metà dei PS massimi.
+clangoroussoul|+1 a tutte le statistiche, ma chi la usa perde un terzo dei PS massimi.
+clearsmog|Annulla tutte le modifiche alle statistiche del bersaglio.
+collisioncourse electrodrift|Se è superefficace, infligge un terzo di danni in più.
+comeuppance metalburst|Restituisce una volta e mezza il danno dell’ultimo attacco subito nel turno.
+conversion|Chi la usa prende il tipo della sua prima mossa.
+conversion2|Chi la usa prende un tipo che resiste all’ultima mossa del bersaglio.
+copycat|Ripete l’ultima mossa usata in lotta.
+coreenforcer|Annulla l’abilità degli avversari che hanno già agito nel turno.
+counter|Agisce per ultima e restituisce il doppio del danno fisico subito nel turno.
+mirrorcoat|Agisce per ultima e restituisce il doppio del danno speciale subito nel turno.
+courtchange|Scambia gli effetti attivi sulle due metà del campo.
+covet thief|Ruba lo strumento del bersaglio se chi la usa non ne ha uno.
+craftyshield|Protegge la squadra dalle mosse di stato per questo turno.
+crushgrip hardpress wringout|Più PS restano al bersaglio, più è potente.
+curse|Spettro: perde metà dei PS e maledice il bersaglio, che perde 1/4 dei PS a turno. Altri tipi: +1 Attacco e Difesa, −1 Velocità.
+darkvoid|Addormenta gli avversari. Funziona solo se la usa Darkrai.
+defensecurl|+1 Difesa a chi la usa. Potenzia Rotolamento e Palla Gelo.
+defog|−1 elusione al bersaglio. Elimina trappole e terreni dal campo e le barriere del bersaglio.
+destinybond|Se un avversario manda KO chi la usa prima della sua prossima azione, va KO anche lui.
+detect protect|Protegge da quasi tutte le mosse per questo turno. Se ripetuta può fallire.
+dig|Si nasconde sottoterra al primo turno e colpisce al secondo.
+dive|Si immerge al primo turno e colpisce al secondo.
+fly|Vola in alto al primo turno e colpisce al secondo.
+phantomforce shadowforce|Scompare al primo turno e colpisce al secondo. Supera le protezioni.
+direclaw|50%: può avvelenare, paralizzare o addormentare.
+disable|Per 4 turni il bersaglio non può usare la sua ultima mossa.
+doodle|Chi la usa e l’alleato copiano l’abilità del bersaglio.
+doomdesire futuresight|Colpisce due turni dopo essere stata usata.
+doubleshock|Solo per tipi Elettro: dopo l’uso si perde il tipo Elettro.
+dragoncheer|Aumenta la probabilità di brutto colpo dell’alleato, di più se è di tipo Drago.
+dragonenergy eruption waterspout|Meno PS ha chi la usa, meno è potente. Colpisce tutti gli avversari.
+dragonrage|Infligge sempre 40 PS di danno.
+sonicboom|Infligge sempre 20 PS di danno.
+dreameater|Funziona solo su un bersaglio addormentato. Recupera il 50% del danno inflitto.
+earthquake|Colpisce tutti quelli vicini, alleato compreso. Danno doppio su chi è sottoterra con Fossa.
+echoedvoice|Diventa più potente se usata per più turni di fila.
+eeriespell|Toglie 3 PP all’ultima mossa del bersaglio.
+electricterrain|Campo elettrico per 5 turni: chi è a terra ha mosse Elettro più forti e non si addormenta.
+grassyterrain|Campo erboso per 5 turni: chi è a terra ha mosse Erba più forti e recupera 1/16 dei PS a turno.
+mistyterrain|Campo nebbioso per 5 turni: chi è a terra non subisce problemi di stato e riceve metà danno dalle mosse Drago.
+psychicterrain|Campo psichico per 5 turni: chi è a terra ha mosse Psico più forti ed è immune alle mosse con priorità.
+electrify|La mossa del bersaglio diventa di tipo Elettro per questo turno.
+electroball|Più chi la usa è veloce rispetto al bersaglio, più è potente.
+electroshot|+1 Att. Speciale al primo turno, colpisce al secondo. Con la pioggia colpisce subito.
+embargo|Per 5 turni lo strumento del bersaglio non ha effetto.
+encore|Costringe il bersaglio a ripetere la sua ultima mossa per 3 turni.
+endeavor|Porta i PS del bersaglio allo stesso valore di quelli di chi la usa.
+endure|Per questo turno chi la usa resiste a ogni attacco con almeno 1 PS.
+entrainment|L’abilità del bersaglio diventa uguale a quella di chi la usa.
+expandingforce|Con Campo Psichico: potenza una volta e mezza e colpisce tutti gli avversari.
+facade|Potenza doppia se chi la usa è scottato, avvelenato o paralizzato.
+fairylock|Nessuno può essere sostituito nel prossimo turno.
+fakeout|Colpisce per prima e fa tentennare. Funziona solo al primo turno in campo.
+falseswipe|Lascia sempre al bersaglio almeno 1 PS.
+fellstinger|+3 Attacco a chi la usa se manda KO il bersaglio.
+ficklebeam|30%: può colpire con potenza doppia.
+filletaway|+2 Attacco, Att. Speciale e Velocità, ma chi la usa perde metà dei PS massimi.
+finalgambit|Infligge danni pari ai PS di chi la usa, che poi va KO.
+firepledge|Combinata con Erbapatto o Acquapatto dell’alleato ha un effetto aggiuntivo.
+grasspledge|Combinata con Fiammapatto o Acquapatto dell’alleato ha un effetto aggiuntivo.
+waterpledge|Combinata con Erbapatto o Fiammapatto dell’alleato ha un effetto aggiuntivo.
+firstimpression|Colpisce quasi sempre per prima. Funziona solo al primo turno in campo.
+flail reversal|Meno PS restano a chi la usa, più è potente.
+flameburst|Ferisce anche i Pokémon accanto al bersaglio.
+fling|Lancia il proprio strumento: potenza ed effetto dipendono da quale è.
+floralhealing healpulse|Il bersaglio recupera il 50% dei PS massimi.
+flowershield|+1 Difesa a tutti i Pokémon Erba in campo.
+flyingpress|Vale sia come tipo Lotta sia come tipo Volante.
+focusenergy|Aumenta molto la probabilità di brutto colpo di chi la usa.
+focuspunch|Colpisce per ultima e fallisce se chi la usa subisce danni prima.
+followme ragepowder|Per questo turno le mosse degli avversari colpiscono chi la usa.
+foresight odorsleuth|Normale e Lotta colpiscono anche gli Spettro. Ignora l’elusione del bersaglio.
+miracleeye|Psico colpisce anche i Buio. Ignora l’elusione del bersaglio.
+forestscurse|Aggiunge il tipo Erba al bersaglio.
+trickortreat|Aggiunge il tipo Spettro al bersaglio.
+foulplay|Calcola i danni con l’Attacco del bersaglio.
+freezedry|10%: può congelare. È superefficace sui tipi Acqua.
+freezeshock|Si carica al primo turno e colpisce al secondo. 30%: può paralizzare.
+iceburn|Si carica al primo turno e colpisce al secondo. 30%: può scottare.
+frustration|Meno affetto ha chi la usa, più è potente (massimo 102).
+return|Più affetto ha chi la usa, più è potente (massimo 102).
+furycutter|La potenza raddoppia a ogni colpo di fila, fino a 160.
+fusionbolt|Potenza doppia se usata subito dopo Incrofiamma.
+fusionflare|Potenza doppia se usata subito dopo Incrotuono.
+gastroacid|Annulla l’abilità del bersaglio.
+gearup|+1 Attacco e Att. Speciale ai compagni con abilità Più o Meno.
+magneticflux|+1 Difesa e Dif. Speciale ai compagni con abilità Più o Meno.
+genesissupernova|Colpisce e attiva Campo Psichico.
+geomancy|Si carica al primo turno. Al secondo: +2 Att. Speciale, Dif. Speciale e Velocità.
+glaiverush|Fino alla sua prossima azione, chi la usa subisce danni doppi e colpi sempre a segno.
+grassknot lowkick|Più il bersaglio è pesante, più è potente.
+grassyglide|Con Campo Erboso colpisce per prima.
+gravapple|−1 Difesa al bersaglio. Con Gravità la potenza è una volta e mezza.
+gravity|Per 5 turni tutti sono a terra, le mosse Terra colpiscono chiunque e la precisione aumenta.
+growth|+1 Attacco e Att. Speciale a chi la usa, +2 con il sole.
+grudge|Se chi la usa va KO, la mossa che l’ha colpito perde tutti i PP.
+guardianofalola|Toglie 3/4 dei PS rimasti al bersaglio.
+naturesmadness ruination superfang|Toglie metà dei PS rimasti al bersaglio.
+guardsplit|Chi la usa e il bersaglio fanno la media di Difesa e Dif. Speciale.
+powersplit|Chi la usa e il bersaglio fanno la media di Attacco e Att. Speciale.
+guardswap|Scambia con il bersaglio le modifiche a Difesa e Dif. Speciale.
+powerswap|Scambia con il bersaglio le modifiche ad Attacco e Att. Speciale.
+gust|Potenza doppia su chi è in volo con Volo, Rimbalzo o Cadutalibera.
+gyroball|Più chi la usa è lento rispetto al bersaglio, più è potente.
+haze|Annulla le modifiche alle statistiche di tutti.
+healblock|Per 5 turni gli avversari non possono recuperare PS.
+healingwish|Chi la usa va KO. Il prossimo compagno ferito che entra viene curato del tutto.
+lunardance|Chi la usa va KO. Il prossimo compagno che entra recupera PS, PP e stato.
+heartswap|Scambia con il bersaglio tutte le modifiche alle statistiche.
+heatcrash heavyslam|Più chi la usa è pesante rispetto al bersaglio, più è potente.
+helpinghand|La mossa dell’alleato ha potenza una volta e mezza per questo turno.
+hex|Potenza doppia se il bersaglio ha un problema di stato.
+hiddenpower|Il tipo dipende dal Pokémon che la usa.
+highjumpkick jumpkick supercellslam|Se fallisce, chi la usa perde metà dei PS massimi.
+hurricane|30%: può confondere. Con la pioggia va sempre a segno.
+hydrosteam|Con il sole è più potente invece di indebolirsi.
+hyperdrill mightycleave|Colpisce anche chi si protegge.
+hyperspacefury|Solo per Hoopa Libero. Supera le protezioni. −1 Difesa a chi la usa.
+iceball rollout|Continua per 5 turni e la potenza raddoppia a ogni colpo a segno.
+icespinner|Colpisce ed elimina il terreno attivo.
+splinteredstormshards|Colpisce ed elimina il terreno attivo.
+imprison|Gli avversari non possono usare le mosse che conosce anche chi la usa.
+incinerate|Distrugge la bacca o il gioiello degli avversari.
+infernalparade|30%: può scottare. Potenza doppia se il bersaglio ha un problema di stato.
+ingrain|Recupera 1/16 dei PS massimi a turno, ma chi la usa non può più essere sostituito.
+instruct|Il bersaglio ripete subito la sua ultima mossa.
+iondeluge|Per questo turno le mosse Normale diventano Elettro.
+plasmafists|Colpisce e per questo turno rende Elettro le mosse Normale.
+ivycudgel|Brutto colpo più probabile. Il tipo dipende dalla maschera di Ogerpon.
+jawlock|Né chi la usa né il bersaglio possono più essere sostituiti.
+judgment|Il tipo dipende dalla lastra tenuta.
+multiattack|Il tipo dipende dalla ROM tenuta.
+technoblast|Il tipo dipende dal modulo tenuto.
+revelationdance|Ha lo stesso tipo di chi la usa.
+junglehealing lunarblessing|Chi la usa e l’alleato recuperano 1/4 dei PS massimi e guariscono dai problemi di stato.
+kingsshield|Protegge dagli attacchi per questo turno. −1 Attacco a chi colpisce con il contatto.
+obstruct|Protegge dagli attacchi per questo turno. −2 Difesa a chi colpisce con il contatto.
+silktrap|Protegge dagli attacchi per questo turno. −1 Velocità a chi colpisce con il contatto.
+spikyshield|Protegge dalle mosse per questo turno. Chi colpisce con il contatto perde 1/8 dei PS massimi.
+knockoff|Fa cadere lo strumento del bersaglio. Se ne ha uno, la potenza è una volta e mezza.
+laserfocus|La prossima mossa di chi la usa sarà un brutto colpo sicuro.
+lashout|Potenza doppia se in questo turno chi la usa ha perso statistiche.
+lastresort|Funziona solo dopo aver usato tutte le altre mosse.
+lastrespects|+50 potenza per ogni volta che un compagno è andato KO.
+leechseed|A ogni turno il bersaglio perde 1/8 dei PS massimi, che passano a chi la usa.
+lightthatburnsthesky photongeyser|Ignora le abilità. È fisica se l’Attacco di chi la usa supera l’Att. Speciale.
+menacingmoonrazemaelstrom moongeistbeam searingsunrazesmash sunsteelstrike|Ignora le abilità del bersaglio.
+lockon mindreader|La prossima mossa di chi la usa colpirà di sicuro il bersaglio.
+luckychant|Per 5 turni la squadra non può subire brutti colpi.
+magiccoat|Per questo turno rimanda indietro molte mosse di stato.
+magicpowder|Il bersaglio diventa di tipo Psico.
+soak|Il bersaglio diventa di tipo Acqua.
+magicroom|Per 5 turni gli strumenti di tutti non hanno effetto.
+magnetrise|Per 5 turni chi la usa è immune alle mosse Terra.
+magnitude|Colpisce tutti quelli vicini con potenza casuale. Danno doppio su chi è sottoterra.
+maliciousmoonsault|Danno doppio se il bersaglio ha usato Minimizzato.
+matblock|Protegge la squadra dagli attacchi. Funziona solo al primo turno in campo.
+mefirst|Usa per prima la mossa scelta dal bersaglio, con potenza una volta e mezza. Bisogna essere più veloci.
+meteorbeam|+1 Att. Speciale al primo turno, colpisce al secondo.
+metronome|Usa una mossa a caso tra quasi tutte quelle esistenti.
+mimic|Viene sostituita, finché si resta in campo, dall’ultima mossa del bersaglio.
+mindblown|Colpisce tutti quelli vicini. Chi la usa perde metà dei PS massimi.
+minimize|+2 elusione a chi la usa.
+mirrormove|Usa contro il bersaglio la sua ultima mossa.
+mist|Per 5 turni le statistiche della squadra non possono essere ridotte.
+mistyexplosion|Chi la usa va KO. Con Campo Nebbioso la potenza è una volta e mezza.
+moonlight morningsun synthesis|Recupera metà dei PS, 2/3 con il sole, 1/4 con altro meteo.
+mortalspin|Avvelena gli avversari e libera chi la usa da trappole, prese e Parassiseme.
+rapidspin|+1 Velocità. Libera chi la usa da trappole, prese e Parassiseme.
+mudsport|Per 5 turni le mosse Elettro hanno un terzo della potenza.
+watersport|Per 5 turni le mosse Fuoco hanno un terzo della potenza.
+naturalgift|Consuma la bacca tenuta, che decide tipo e potenza.
+naturepower|Diventa una mossa diversa secondo il terreno. Senza terreno: Tripletta.
+nightmare|Un bersaglio addormentato perde 1/4 dei PS massimi a turno.
+noretreat|+1 a tutte le statistiche, ma chi la usa non può più essere sostituito.
+octolock|Il bersaglio non può essere sostituito e a ogni turno ha −1 Difesa e Dif. Speciale.
+orderup|Con Tatsugiri in bocca aumenta di 1 Attacco, Difesa o Velocità, secondo la sua forma.
+outrage petaldance ragingfury thrash|Attacca per 2-3 turni di fila, poi chi la usa resta confuso.
+painsplit|Somma i PS di chi la usa e del bersaglio e li divide a metà.
+partingshot|−1 Attacco e Att. Speciale al bersaglio, poi chi la usa viene sostituito.
+payback|Potenza doppia se chi la usa agisce dopo il bersaglio.
+payday|Sparge monete. Nessun altro effetto in lotta.
+perishsong|Tutti i Pokémon in campo vanno KO dopo 3 turni, se non vengono sostituiti.
+pollenpuff|Se il bersaglio è l’alleato, gli fa recuperare il 50% dei PS massimi.
+poltergeist|Fallisce se il bersaglio non ha uno strumento.
+powder|Se in questo turno il bersaglio usa una mossa Fuoco, questa fallisce e lui perde 1/4 dei PS massimi.
+powertrick|Scambia tra loro Attacco e Difesa di chi la usa.
+powertrip storedpower|+20 potenza per ogni aumento alle statistiche di chi la usa.
+punishment|+20 potenza per ogni aumento alle statistiche del bersaglio.
+present|Potenza casuale (40, 80 o 120), oppure cura il bersaglio di 1/4 dei PS massimi.
+psyblade|Con Campo Elettrico la potenza è una volta e mezza.
+psychicnoise|Per 2 turni il bersaglio non può recuperare PS.
+psychoshift|Passa al bersaglio il problema di stato di chi la usa.
+psychup|Copia le modifiche alle statistiche del bersaglio.
+psyshock psystrike secretsword|Mossa speciale, ma i danni si calcolano sulla Difesa del bersaglio.
+psywave|Danno casuale, da metà a una volta e mezza il livello di chi la usa.
+purify|Guarisce lo stato del bersaglio. Se riesce, chi la usa recupera metà dei PS massimi.
+pursuit|Potenza doppia se il bersaglio sta per essere sostituito: lo colpisce prima che esca.
+quash|Costringe il bersaglio ad agire per ultimo in questo turno.
+quickguard|Protegge la squadra dalle mosse con priorità per questo turno.
+wideguard|Protegge la squadra dalle mosse che colpiscono più bersagli per questo turno.
+rage|+1 Attacco ogni volta che chi la usa viene colpito mentre la usa.
+ragefist|+50 potenza per ogni colpo subito da chi la usa, fino a 6.
+ragingbull|Distrugge le barriere. Il tipo dipende dalla forma di Tauros.
+razorwind|Si carica al primo turno e colpisce al secondo. Brutto colpo più probabile.
+recycle|Chi la usa recupera l’ultimo strumento consumato.
+reflecttype|Chi la usa prende gli stessi tipi del bersaglio.
+refresh|Chi la usa guarisce da scottatura, veleno o paralisi.
+relicsong|10%: può addormentare gli avversari. Meloetta cambia forma.
+rest|Chi la usa recupera tutti i PS e guarisce, ma dorme per 2 turni.
+retaliate|Potenza doppia se un compagno è andato KO nel turno precedente.
+revivalblessing|Rianima un compagno esausto con metà dei PS.
+risingvoltage|Con Campo Elettrico la potenza raddoppia se il bersaglio è a terra.
+roleplay|Chi la usa copia l’abilità del bersaglio.
+roost|Recupera metà dei PS. Per questo turno chi la usa perde il tipo Volante.
+rototiller|+1 Attacco e Att. Speciale ai Pokémon Erba a terra.
+round|Potenza doppia se nello stesso turno l’ha già usata qualcun altro.
+saltcure|A ogni turno il bersaglio perde 1/8 dei PS massimi, 1/4 se è Acqua o Acciaio.
+sandsearstorm|20%: può scottare gli avversari. Con la pioggia va sempre a segno.
+wildboltstorm|20%: può paralizzare gli avversari. Con la pioggia va sempre a segno.
+secretpower|30%: effetto aggiuntivo che dipende dal terreno. Senza terreno può paralizzare.
+shedtail|Chi la usa perde metà dei PS massimi e lascia un sostituto al compagno che entra.
+shellsidearm|20%: può avvelenare. Diventa fisica se così fa più danno.
+shelltrap|Funziona solo se chi la usa viene prima colpito da una mossa fisica.
+shoreup|Recupera metà dei PS massimi, 2/3 con la tempesta di sabbia.
+simplebeam|L’abilità del bersaglio diventa Disinvoltura.
+worryseed|L’abilità del bersaglio diventa Insonnia.
+sketch|Copia per sempre l’ultima mossa del bersaglio.
+skillswap|Chi la usa e il bersaglio si scambiano l’abilità.
+skullbash|+1 Difesa al primo turno, colpisce al secondo.
+skyattack|Si carica al primo turno e colpisce al secondo. 30%: può far tentennare. Brutto colpo più probabile.
+skydrop|Porta in volo il bersaglio al primo turno e lo fa cadere al secondo. Intanto lui non può agire.
+skyuppercut|Colpisce anche chi è in volo con Volo, Rimbalzo o Cadutalibera.
+sleeptalk|Funziona solo se chi la usa dorme: usa a caso un’altra sua mossa.
+smackdown|Porta a terra il bersaglio, che diventa vulnerabile alle mosse Terra.
+smellingsalts|Potenza doppia se il bersaglio è paralizzato, ma lo guarisce.
+wakeupslap|Potenza doppia se il bersaglio dorme, ma lo sveglia.
+snatch|Ruba e usa su di sé alcune mosse di supporto usate in questo turno.
+snore|Funziona solo se chi la usa dorme. 30%: può far tentennare.
+solarbeam solarblade|Si carica al primo turno e colpisce al secondo. Con il sole colpisce subito.
+sparklingaria|Guarisce la scottatura dei Pokémon colpiti.
+spectralthief|Prima di colpire ruba gli aumenti alle statistiche del bersaglio.
+speedswap|Scambia la Velocità con quella del bersaglio.
+spite|Toglie 4 PP all’ultima mossa del bersaglio.
+stockpile|+1 Difesa e Dif. Speciale, fino a 3 usi. Serve per Sfoghenergia e Introenergia.
+spitup|Più volte è stato usato Accumulo, più è potente. Consuma gli accumuli.
+swallow|Più volte è stato usato Accumulo, più PS recupera. Consuma gli accumuli.
+spotlight|Per questo turno le mosse dei nemici del bersaglio colpiscono lui.
+steelroller|Fallisce se non c’è un terreno attivo. Lo elimina.
+stompingtantrum temperflare|Potenza doppia se l’ultima mossa di chi la usa è fallita.
+stoneaxe|Colpisce e lascia rocce che feriscono chi entra in campo.
+strengthsap|Recupera PS pari all’Attacco del bersaglio, poi glielo riduce di 1.
+stuffcheeks|Mangia la propria bacca e ottiene +2 Difesa. Serve avere una bacca.
+substitute|Perde 1/4 dei PS massimi per creare un sostituto che subisce i colpi al suo posto.
+suckerpunch thunderclap|Colpisce quasi sempre per prima, ma fallisce se il bersaglio non sta per attaccare.
+upperhand|Colpisce per prima e fa tentennare, ma solo se il bersaglio sta per usare un attacco con priorità.
+surf|Colpisce tutti quelli vicini, alleato compreso. Danno doppio su chi è immerso con Sub.
+switcheroo trick|Scambia lo strumento con quello del bersaglio.
+synchronoise|Colpisce solo i Pokémon vicini che hanno un tipo in comune con chi la usa.
+syrupbomb|Per 3 turni il bersaglio ha −1 Velocità a ogni turno.
+takeheart|Guarisce dai problemi di stato. +1 Att. Speciale e Dif. Speciale a chi la usa.
+tarshot|−1 Velocità al bersaglio, che diventa anche più debole al Fuoco.
+taunt|Per 3 turni il bersaglio può usare solo mosse d’attacco.
+teatime|Tutti i Pokémon in campo mangiano la propria bacca.
+telekinesis|Per 3 turni il bersaglio fluttua e quasi tutte le mosse lo colpiscono di sicuro.
+teleport|Agisce per ultima, poi chi la usa viene sostituito.
+terablast|Se chi la usa è teracristallizzato prende il suo teratipo. È fisica se l’Attacco supera l’Att. Speciale.
+terastarstorm|Con Terapagos Astrale diventa di tipo Astrale e colpisce tutti gli avversari.
+terrainpulse|Con un terreno attivo la potenza raddoppia e il tipo cambia.
+weatherball|Con un meteo attivo la potenza raddoppia e il tipo cambia.
+thousandarrows|Colpisce anche i tipi Volante e porta a terra gli avversari.
+thousandwaves|Colpisce gli avversari e impedisce loro di essere sostituiti.
+throatchop|Per 2 turni il bersaglio non può usare mosse sonore.
+thunder|30%: può paralizzare. Con la pioggia va sempre a segno.
+tidyup|+1 Attacco e Velocità. Elimina trappole e sostituti dal campo.
+topsyturvy|Inverte tutte le modifiche alle statistiche del bersaglio.
+torment|Il bersaglio non può usare la stessa mossa due volte di fila.
+transform|Chi la usa si trasforma nel bersaglio: ne copia tipo, statistiche, mosse e abilità.
+triattack|20%: può paralizzare, scottare o congelare.
+trickroom|Per 5 turni i Pokémon più lenti agiscono per primi. Agisce per ultima.
+tripleaxel triplekick|Colpisce fino a 3 volte, sempre più forte. Ogni colpo può fallire.
+trumpcard|Meno PP restano alla mossa, più è potente.
+uproar|Dura 3 turni. Nel frattempo nessuno in campo può addormentarsi.
+venomdrench|−1 Attacco, Att. Speciale e Velocità agli avversari avvelenati.
+venoshock|Potenza doppia se il bersaglio è avvelenato.
+watershuriken|Colpisce per prima, da 2 a 5 volte.
+wish|Alla fine del prossimo turno chi è in campo recupera metà dei PS massimi di chi l’ha usata.
+wonderroom|Per 5 turni si scambiano Difesa e Dif. Speciale di tutti.
+yawn|Il bersaglio si addormenta alla fine del prossimo turno.
+struggle|Si usa solo quando non restano PP. Chi la usa perde 1/4 dei PS massimi.
