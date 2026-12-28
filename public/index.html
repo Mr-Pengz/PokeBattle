@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>PokéArena</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1b2233">
+<meta name="description" content="Lotte Pokémon tra amici, direttamente dal browser.">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="/app.webmanifest">
+<link rel="preconnect" href="https://play.pokemonshowdown.com">
+<link rel="preload" href="/fonts/jersey.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="/data/dex.json" as="fetch" crossorigin>
+<link rel="stylesheet" href="/css/style.css">
+<link rel="modulepreload" href="/js/data.js"><link rel="modulepreload" href="/js/builder.js"><link rel="modulepreload" href="/js/battle.js">
+<link rel="modulepreload" href="/js/text.js"><link rel="modulepreload" href="/js/fx.js"><link rel="modulepreload" href="/js/audio.js"><link rel="modulepreload" href="/js/net.js">
+<script type="module" src="/js/app.js"></script>
+</head>
+<body>
+<div id="app"><div class="boot"><div class="ball spin"></div><p>Caricamento Pokédex…</p></div></div>
+<div id="layer"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="netbar" hidden>Riconnessione in corso…</div>
+<noscript>Per giocare serve JavaScript.</noscript>
+</body>
+</html>

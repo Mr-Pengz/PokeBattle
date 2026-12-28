@@ -1,0 +1,1 @@
+{"name":"pokearena","version":"1.0.0","private":true,"type":"commonjs","scripts":{"start":"node server/index.js","test":"node --test test/"},"engines":{"node":">=20"},"dependencies":{"pokemon-showdown":"^0.11.11","ws":"^8.23.4"}}
