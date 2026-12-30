@@ -1,6 +1,6 @@
 # Come collegare il registro degli accessi
 
-Il gioco registra chi apre il sito e chi entra in una stanza. Sul PC funziona da subito: le righe finiscono in `logs/accessi.csv`, che si apre con Excel.
+Il gioco registra una riga ogni volta che qualcuno apre il sito. Ricaricare la pagina, giocare o riconnettersi non aggiunge righe: ne serve una nuova solo se si riapre il link in un'altra scheda. Sul PC funziona da subito: le righe finiscono in `logs/accessi.csv`, che si apre con Excel.
 
 Su Render i file scritti dal server si cancellano a ogni pausa, riavvio o aggiornamento. Per conservare i dati si collega un foglio Google, una volta sola.
 
@@ -35,17 +35,17 @@ Apri il sito del gioco. Entro qualche secondo nel foglio compare la scheda **Acc
 | Colonna | Significato |
 | --- | --- |
 | Data, Ora | Ora italiana |
-| Evento | Apre il sito, Crea stanza, Entra in stanza, Lotta contro CPU |
-| Nome | Quello scritto nel gioco. Vuoto se non l'ha ancora inserito |
+| Nome | Quello scritto nel gioco. Alla prima visita è vuoto, perché non l'ha ancora inserito: dalle visite successive c'è, e l'ID browser uguale collega le righe |
 | ID browser | Codice fisso di quel browser: lo stesso ID indica quasi sempre la stessa persona. Cambia se cancella i dati del sito o usa un altro browser |
-| Dispositivo, Sistema, Browser, Schermo | Il modello preciso compare quasi solo su Android con Chrome |
-| IP, Paese | Indirizzo di rete. Il paese c'è solo online e solo se Render lo fornisce |
+| IP | Indirizzo di rete |
 | Fuso orario, Lingua | Impostazioni del dispositivo |
-| Stanza | Codice della stanza |
 
 Per avere un CSV dal foglio: **File > Scarica > Valori separati da virgola**.
 
 IP e nome sono dati personali: avvisa chi inviti e non condividere il foglio.
+
+## Se avevi già collegato il foglio
+Le colonne sono cambiate. Nel foglio rinomina la scheda **Accessi** (ad esempio "Accessi vecchi"): alla prossima visita ne nasce una nuova con le colonne giuste. Lo script non va toccato.
 
 ## Se non compare nulla
 - **Nei Logs di Render leggi "risposta inattesa":** quasi sempre l'accesso non è impostato su "Chiunque". Correggi la distribuzione.

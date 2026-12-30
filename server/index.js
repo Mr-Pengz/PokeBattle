@@ -1,7 +1,7 @@
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path'), zlib = require('zlib'), crypto = require('crypto');
 const { WebSocketServer } = require('ws');
-const { rooms, Room, MAX_ROOMS, cleanName } = require('./rooms'), access = require('./access');
+const { rooms, Room, MAX_ROOMS } = require('./rooms'), access = require('./access');
 const PORT = +process.env.PORT || 3000, PUB = path.join(__dirname, '..', 'public');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.ttf': 'font/ttf', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json' };
 const CSP = "default-src 'self'; img-src 'self' https://play.pokemonshowdown.com data:; media-src https://play.pokemonshowdown.com; style-src 'self' 'unsafe-inline'; connect-src 'self' ws: wss:; frame-ancestors 'none'; base-uri 'none'";
@@ -40,13 +40,12 @@ wss.on('connection', (ws, req) => {
 	const send = m => ws.readyState === 1 && ws.send(JSON.stringify(m));
 	const enter = (room, m) => {
 		if (ws.room && ws.room !== room) ws.room.leave(ws.slot);
-		const back = room.slot(ws.token) >= 0, i = room.join(ws.token, m.name, ws);
+		const i = room.join(ws.token, m.name, ws);
 		if (i < 0) return send({ t: 'noroom', m: 'La stanza è già al completo.' });
-		if (!back) access.log(req, ws.token, ws.info, m.t === 'create' ? room.cpu ? 'Lotta contro CPU' : 'Crea stanza' : 'Entra in stanza', cleanName(m.name), room.code);
 		if (room.state !== 'lobby') room.resume(i, m.bid, m.n | 0);
 	};
 	const H = {
-		hello(m) { if (typeof m.token !== 'string' || !/^[\w-]{16,64}$/.test(m.token)) return ws.close(); const first = !ws.token; ws.token = m.token; ws.info = m.info; send({ t: 'hi' }); if (first && m.info?.first) access.log(req, ws.token, m.info, 'Apre il sito', m.info.name, ''); },
+		hello(m) { if (typeof m.token !== 'string' || !/^[\w-]{16,64}$/.test(m.token)) return ws.close(); const first = !ws.token; ws.token = m.token; send({ t: 'hi' }); if (first && m.info?.first) access.log(req, ws.token, m.info); },
 		create(m) { if (rooms.size >= MAX_ROOMS) return send({ t: 'err', m: 'Server pieno, riprova tra poco.' }); enter(new Room(m.opts && typeof m.opts === 'object' ? m.opts : {}, m.cpu), m); },
 		join(m) { const r = rooms.get(String(m.code || '').toUpperCase()); if (!r) return send({ t: 'noroom', m: 'Stanza non trovata: potrebbe essere scaduta.' }); enter(r, m); },
 	};

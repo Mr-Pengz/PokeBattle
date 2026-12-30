@@ -60,11 +60,12 @@ test('riconnessione: riceve solo le righe mancanti', () => {
 });
 test('registro accessi: riga CSV corretta e senza token', async () => {
 	const fs = require('fs'), os = require('os'), path = require('path'), f = process.env.ACCESS_FILE = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'pa-')), 'a.csv');
-	const access = require('../server/access'), ua = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36';
-	await access.log({ headers: { 'user-agent': ua, 'x-forwarded-for': '9.9.9.9' }, socket: { remoteAddress: '::ffff:1.2.3.4' } }, 't'.repeat(20), { model: 'Pixel 8', osv: '15.0.0', tz: 'Europe/Rome', lang: 'it-IT', scr: '412x915' }, 'Apre il sito', '=CMD();"x"\n', '');
+	fs.writeFileSync(f, 'colonne;vecchie\r\n');
+	const access = require('../server/access'), req = { headers: { 'user-agent': 'Segreto', 'x-forwarded-for': '9.9.9.9' }, socket: { remoteAddress: '::ffff:1.2.3.4' } }, info = { tz: 'Europe/Rome', lang: 'it-IT', name: '=CMD();"x"\n', scr: '1x1' };
+	await access.log(req, 't'.repeat(20), info); await access.log(req, 't'.repeat(20), info);
 	const t = fs.readFileSync(f, 'utf8'), row = t.trim().split('\r\n');
-	assert.equal(row.length, 2); assert.match(row[1], /"'=CMD\(\);""x"""/); assert.match(row[1], /"Pixel 8";"Android 15";"Chrome 140";"412x915";"1\.2\.3\.4"/); assert.ok(!t.includes('tttt'));
-	assert.deepEqual(access.device('Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1', {}), ['iPhone', 'iOS 18.1', 'Safari 18']);
+	assert.equal(row.length, 3); assert.equal(row[0].replace('\ufeff', ''), '"Data";"Ora";"Nome";"ID browser";"IP";"Fuso orario";"Lingua"');
+	assert.match(row[1], /^"[\d-]+";"[\d:]+";"'=CMD\(\);""x""";"[0-9a-f]{8}";"1\.2\.3\.4";"Europe\/Rome";"it-IT"$/); assert.ok(!/tttt|Segreto|1x1/.test(t)); assert.equal(fs.readdirSync(path.dirname(f)).length, 2);
 });
 test('regole: filtri, preset e campo casuale', async () => {
 	const { cleanRules, banned, PRESETS, DEF, presetOf } = require('../public/js/rules.js'), n = o => D.list.filter(id => !banned(D.species[id], cleanRules(o)));
