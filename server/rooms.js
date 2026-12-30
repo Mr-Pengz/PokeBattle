@@ -3,8 +3,10 @@ const crypto = require('crypto');
 const { Battle, extractChannelMessages } = require('pokemon-showdown/dist/sim/battle');
 const { buildTeam, randomTeam, bst, TeamError } = require('./teams');
 const ai = require('./ai');
+const { cleanRules } = require('../public/js/rules.js');
 
 const FORMAT = { s: 'gen9nationaldexag@@@Species Clause,Sleep Clause Mod', d: 'gen9nationaldexdoublesubers' };
+const FIELDS = [...['raindance', 'sunnyday', 'sandstorm', 'snowscape'].map(x => ['weather', x]), ...['electricterrain', 'grassyterrain', 'mistyterrain', 'psychicterrain'].map(x => ['terrain', x]), ['pseudo', 'trickroom']];
 const OFFLINE_CLAIM = 60e3, IDLE_CLAIM = 150e3, EMPTY_TTL = 15 * 60e3, MAX_ROOMS = 300;
 const ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const rooms = new Map();
@@ -13,7 +15,7 @@ const cleanName = n => String(n || '').replace(/[^\p{L}\p{N} _.!-]/gu, '').repla
 class Room {
 	constructor(opts, cpu) {
 		do this.code = Array.from({ length: 5 }, () => ALPHA[crypto.randomInt(ALPHA.length)]).join(''); while (rooms.has(this.code));
-		this.opts = { double: !!opts.double, legends: !!opts.legends, full: !!opts.full, size: Math.min(6, Math.max(opts.double ? 2 : 1, opts.size | 0 || 6)) };
+		this.opts = { double: !!opts.double, ...cleanRules(opts), full: !!opts.full, size: Math.min(6, Math.max(opts.double ? 2 : 1, opts.size | 0 || 6)) };
 		this.cpu = !!cpu; this.players = [null, null]; this.state = 'lobby'; this.battle = null; this.bid = 0; this.emptySince = Date.now();
 		if (this.cpu) this.players[1] = { cpu: true, name: 'CPU', ready: true, wins: 0 };
 		rooms.set(this.code, this);
@@ -78,9 +80,9 @@ class Room {
 	rematch() { if (this.state === 'end') { this.toLobby(); this.sync(); } }
 
 	start() {
-		this.state = 'battle'; this.bid++; this.logs = [[], []]; this.reqs = [null, null]; this.rqid = 0; this.chosen = [false, false]; this.askedAt = Date.now(); this.ended = false;
+		this.state = 'battle'; this.bid++; this.logs = [[], []]; this.reqs = [null, null]; this.rqid = 0; this.chosen = [false, false]; this.askedAt = Date.now(); this.ended = false; this.fieldDone = !this.opts.field;
 		this.sync();
-		const b = this.battle = new Battle({ formatid: this.opts.double ? FORMAT.d : FORMAT.s, send: (t, d) => this.onSend(t, Array.isArray(d) ? d.join('\n') : d) });
+		const b = this.battle = new Battle({ formatid: (this.opts.double ? FORMAT.d : FORMAT.s) + (this.opts.tera ? '' : (this.opts.double ? '@@@' : ',') + 'Terastal Clause'), send: (t, d) => this.onSend(t, Array.isArray(d) ? d.join('\n') : d) });
 		this.players.forEach((p, i) => b.setPlayer('p' + (i + 1), { name: p.name, team: p.team }));
 		this.pump();
 	}
@@ -102,6 +104,7 @@ class Room {
 		const b = this.battle;
 		try {
 			if (fn) fn(b);
+			if (!this.fieldDone && b.turn > 0 && !b.ended) this.randomField(b);
 			b.sendUpdates();
 			for (let guard = 0; this.cpu && !b.ended && guard < 50; guard++) {
 				const side = b.sides[1];
@@ -127,6 +130,14 @@ class Room {
 			if (this.out[i].length || this.fresh[i]) this.send(i, { t: 'b', bid: this.bid, from, lines: this.out[i], req: this.reqs[i], done: this.chosen[i] });
 		}
 		if (this.state === 'end') this.sync();
+	}
+	// Regola "campo casuale": un effetto a sorte per 5 turni, senza coprire quelli creati dalle abilità.
+	randomField(b) {
+		this.fieldDone = true;
+		const l = FIELDS.filter(([k]) => !(k === 'weather' && b.field.weather) && !(k === 'terrain' && b.field.terrain)), [k, id] = l[crypto.randomInt(l.length)], src = b.sides[0].active[0];
+		b.add('-message', 'Il campo di lotta si trasforma!');
+		if (k === 'weather') b.field.setWeather(id, src, b.dex.moves.get(id)); else if (k === 'terrain') b.field.setTerrain(id, src, b.dex.moves.get(id)); else b.field.addPseudoWeather(id, src, b.dex.moves.get(id));
+		const s = k === 'weather' ? b.field.weatherState : k === 'terrain' ? b.field.terrainState : b.field.pseudoWeather[id]; if (s?.duration) s.duration = 5; // lo strumento di un giocatore non deve allungarlo
 	}
 	choose(i, c, rqid) {
 		if (this.state !== 'battle' || typeof c !== 'string' || c.length > 120 || !/^[a-z0-9 ,-]+$/.test(c)) return;

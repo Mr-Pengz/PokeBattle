@@ -66,3 +66,19 @@ test('registro accessi: riga CSV corretta e senza token', async () => {
 	assert.equal(row.length, 2); assert.match(row[1], /"'=CMD\(\);""x"""/); assert.match(row[1], /"Pixel 8";"Android 15";"Chrome 140";"412x915";"1\.2\.3\.4"/); assert.ok(!t.includes('tttt'));
 	assert.deepEqual(access.device('Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1', {}), ['iPhone', 'iOS 18.1', 'Safari 18']);
 });
+test('regole: filtri, preset e campo casuale', async () => {
+	const { cleanRules, banned, PRESETS, DEF, presetOf } = require('../public/js/rules.js'), n = o => D.list.filter(id => !banned(D.species[id], cleanRules(o)));
+	assert.ok(n({ gmode: 'only', gen: 1 }).every(id => D.species[id].d <= 151)); assert.ok(n({ gmode: 'max', gen: 3 }).every(id => D.species[id].d <= 386));
+	assert.ok(n({ gmode: 'only', gen: 1 }).includes('charizardmegax')); assert.ok(!n({ items: false }).includes('charizardmegax')); assert.ok(!n({ gmode: 'only', gen: 1 }).includes('raichualola'));
+	for (const p of PRESETS) assert.equal(presetOf({ ...DEF, ...p[2] }), p);
+	assert.deepEqual(cleanRules({ gmode: 'x', gen: 99, field: 'si' }), { gmode: 'all', gen: 9, field: false, legends: true, megas: true, tera: true, items: true });
+	assert.throws(() => buildTeam([{ id: 'eevee' }], opt({ gmode: 'only', gen: 2 })), /generazione/); assert.equal(buildTeam([{ id: 'eevee', item: 'leftovers' }], opt({ full: true, items: false }))[0].item, '');
+	const err = console.error; let bad = 0; console.error = () => { bad++; };
+	for (let g = 0; g < 180; g++) {
+		const r = new Room(opt({ double: g % 2 > 0, field: true, tera: false, items: g % 4 > 1, legends: false, gmode: g % 3 ? 'only' : 'max', gen: g % 9 + 1 })), ws = [fake(), fake()]; r.join('a'.repeat(16), 'Anna', ws[0]); r.join('b'.repeat(16), 'Bob', ws[1]);
+		for (const i of [0, 1]) r.ready(i, randomTeam(r.opts, 6, 480)); assert.equal(r.state, 'battle', JSON.stringify(ws[0].got.at(-1)));
+		for (let k = 0; r.state === 'battle' && k < 1500; k++) for (const i of [0, 1]) { const q = r.reqs[i]; if (r.state !== 'battle' || !q || q.wait || r.chosen[i]) continue; assert.ok(!JSON.stringify(q).includes('canTerastallize')); r.choose(i, ai.choose(r.battle, r.battle.sides[i]), q.rqid); if (r.state === 'battle' && !r.chosen[i] && r.reqs[i].rqid === q.rqid) r.choose(i, 'default', q.rqid); }
+		assert.equal(r.state, 'end'); assert.ok(!r.crashed); const j = r.logs[0].findIndex(l => l.includes('si trasforma')); assert.match(r.logs[0][j + 1], /^\|-(weather|fieldstart)\|/); r.leave(0); r.leave(1);
+	}
+	console.error = err; assert.equal(bad, 0);
+});

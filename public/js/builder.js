@@ -1,6 +1,7 @@
 // Creazione della squadra: griglia del Pokédex, 6 posti e scheda di modifica.
 import { D, S, h, icon, typeChip, sprite, pool, fold, store, modal, toast, confirmBox, press, stats50, natureMod, TYPE_IT, TYPE_COLOR, STAT_IT, NATURES } from './data.js';
 import { sfx } from './audio.js';
+import { banned } from './rules.js';
 
 const pre = id => S.presets[id], itemId = n => Object.keys(D.items).find(k => D.items[k].n === n) || '', abId = n => n.toLowerCase().replace(/[^a-z0-9]/g, '');
 const fresh = id => { const p = pre(id); return { id, moves: [...p.moves], item: itemId(p.item), ability: abId(p.ability), nature: p.nature, evs: [...p.evs], tera: p.tera }; };
@@ -17,22 +18,22 @@ export class Builder {
 		this.el = h('div.builder', null, h('div.stick', null, this.strip,
 			h('div.filters', null, h('input', { type: 'search', placeholder: 'Cerca nome o numero', 'aria-label': 'Cerca un Pokémon', autocomplete: 'off', oninput: e => { this.f.q = fold(e.target.value); this.filter(); } }),
 				sel('Tipo', 'type', [['', 'Ogni tipo'], ...Object.keys(D.types).map(t => [t, TYPE_IT[t]])]),
-				sel('Gruppo', 'group', [['', 'Tutti'], ['fin', 'Forme finali'], ['mega', 'Megaevoluzioni'], ...(opts.legends ? [['leg', 'Leggendari']] : [])]),
+				sel('Gruppo', 'group', [['', 'Tutti'], ['fin', 'Forme finali'], ['mega', 'Megaevoluzioni'], ...(opts.legends ? [['leg', 'Leggendari']] : [])].filter(([v]) => v !== 'mega' || opts.megas !== false && opts.items !== false)),
 				sel('Ordine', 'sort', [['dex', 'N. Pokédex'], ['bst', 'Più forti'], ['spe', 'Più veloci'], ['az', 'A-Z']]))), this.grid, this.empty);
-		this.cells = new Map(D.list.filter(id => opts.legends || !D.species[id].l).map(id => { const s = D.species[id]; return [id, h('button.cell', { type: 'button', 'data-id': id, style: `--c:${TYPE_COLOR[s.t[0]]};--d:${TYPE_COLOR[s.t[1] || s.t[0]]}` }, icon(s), h('span', null, s.i))]; }));
+		this.cells = new Map(D.list.filter(id => !banned(D.species[id], opts)).map(id => { const s = D.species[id]; return [id, h('button.cell', { type: 'button', 'data-id': id, style: `--c:${TYPE_COLOR[s.t[0]]};--d:${TYPE_COLOR[s.t[1] || s.t[0]]}` }, icon(s), h('span', null, s.i))]; }));
 		this.grid.append(...this.cells.values()); this.draw();
 	}
 	problem() {
 		const o = this.opts, t = this.team;
 		if (!t.length) return 'Scegli almeno un Pokémon'; if (o.double && t.length < 2) return 'In doppio servono almeno 2 Pokémon';
-		if (t.length > o.size) return `Massimo ${o.size} Pokémon in questa stanza`; if (!o.legends && t.some(p => D.species[p.id].l)) return 'Togli i leggendari dalla squadra';
+		if (t.length > o.size) return `Massimo ${o.size} Pokémon in questa stanza`; const no = t.find(p => banned(D.species[p.id], o)); if (no) return `${D.species[no.id].i} ${banned(D.species[no.id], o)}`;
 		const e = t.find(p => !p.moves.length); return e ? `${D.species[e.id].i} non ha mosse` : '';
 	}
 	payload() { return this.team.map(p => this.opts.full ? p : { id: p.id, moves: p.moves }); }
 	save() { store.set('team', this.team); this.draw(); }
 	draw() {
 		const n = Math.max(this.opts.size, this.team.length), ids = new Set(this.team.map(p => p.id));
-		this.strip.replaceChildren(...Array.from({ length: n }, (_, i) => { const p = this.team[i]; if (!p) return h('span.slotb.empty', { 'aria-hidden': 'true' }); const s = D.species[p.id], bad = (s.l && !this.opts.legends) || i >= this.opts.size; return press(h('button.slotb', { type: 'button', class: bad ? 'bad' : '', 'aria-label': `Modifica ${s.i}`, style: `--c:${TYPE_COLOR[s.t[0]]}` }, icon(s), h('span', null, s.i)), () => this.edit(i), () => this.remove(i)); }));
+		this.strip.replaceChildren(...Array.from({ length: n }, (_, i) => { const p = this.team[i]; if (!p) return h('span.slotb.empty', { 'aria-hidden': 'true' }); const s = D.species[p.id], bad = banned(s, this.opts) || i >= this.opts.size; return press(h('button.slotb', { type: 'button', class: bad ? 'bad' : '', 'aria-label': `Modifica ${s.i}`, style: `--c:${TYPE_COLOR[s.t[0]]}` }, icon(s), h('span', null, s.i)), () => this.edit(i), () => this.remove(i)); }));
 		this.strip.style.setProperty('--n', n);
 		for (const [id, c] of this.cells) if (c.on !== ids.has(id)) { c.on = ids.has(id); c.classList.toggle('on', c.on); c.setAttribute('aria-pressed', String(c.on)); }
 		this.changed?.();
@@ -73,14 +74,14 @@ export class Builder {
 			const c = full ? p : { ...p, item: itemId(P.item), ability: abId(P.ability), nature: P.nature, evs: P.evs, tera: P.tera }, st = stats50(s.b, c.evs, c.nature), used = c.evs.reduce((a, b) => a + b), nm = natureMod(c.nature), sp = sprite(s);
 			const sum = h('b', null, `${510 - used}`);
 			const bars = STAT_IT.map((l, k) => { const val = h('b', null, st[k]), ev = h('small', null, c.evs[k]), bar = h('i', { style: `width:${Math.min(100, s.b[k] / 1.8)}%;background:hsl(${Math.min(150, s.b[k] * .95)} 62% 46%)` });
-				return h('div.stat', { class: full ? 'fl' : '' }, h('span', { class: nm?.[0] === k ? 'plus' : nm?.[1] === k ? 'minus' : '' }, l), h('span.sb', null, bar), val, full && h('input', { type: 'range', min: 0, max: 252, step: 4, value: c.evs[k], 'aria-label': `EV ${l}`, oninput: e => { const rest = 510 - p.evs.reduce((a, b, j) => a + (j === k ? 0 : b), 0); const v = Math.min(+e.target.value, Math.floor(rest / 4) * 4); e.target.value = v; p.evs[k] = v; ev.textContent = v; val.textContent = stats50(s.b, p.evs, p.nature)[k]; sum.textContent = 510 - p.evs.reduce((a, b) => a + b); } }), full && ev); });
+				return h('div.stat', { class: full ? 'fl' : '' }, h('span', { class: nm?.[0] === k ? 'plus' : nm?.[1] === k ? 'minus' : '' }, l), h('span.sb', null, bar), val, full && h('input', { type: 'range', min: 0, max: 252, step: 4, value: c.evs[k], 'aria-label': `EV ${l}`, oninput: e => { const rest = 510 - p.evs.reduce((a, b, j) => a + (j === k ? 0 : b), 0); const v = Math.min(+e.target.value, Math.floor(rest / 4) * 4); e.target.value = v; p.evs[k] = v; ev.textContent = v; val.textContent = stats50(s.b, p.evs, p.nature)[k]; sum.textContent = 510 - p.evs.reduce((a, b) => a + b); } }), full && ev); }), noItem = this.opts.items === false, noTera = this.opts.tera === false;
 			const pick = (l, k, o) => h('label.fld', null, h('small', null, l), h('select', { onchange: e => { p[k] = e.target.value; main(); } }, o.map(([v, t]) => h('option', { value: v, selected: v === c[k] }, t))));
 			const nat = n => { const m = natureMod(n); return m ? `${NATURES[n]} (+${STAT_IT[m[0]]} −${STAT_IT[m[1]]})` : `${NATURES[n]} (neutra)`; };
 			box.replaceChildren(h('header', { style: `--c:${TYPE_COLOR[s.t[0]]};--d:${TYPE_COLOR[s.t[1] || s.t[0]]}` }, h('div.portrait', null, h('img', { src: sp.url, alt: '', class: sp.kind !== '3d' ? 'px' : '' })), h('div', null, h('h2', null, s.i), h('div', null, s.t.map(typeChip)), s.m && h('small', null, 'Parte in forma base e si megaevolve in lotta')), h('button.x', { 'aria-label': 'Chiudi', onclick: () => close() }, '✕')),
 				h('div.ebody', null, h('section', null, h('h3', null, 'Mosse'), h('div.mvs', null, Array.from({ length: Math.min(4, pool(p.id).length) }, (_, k) => { const m = D.moves[p.moves[k]]; return h('button.mv', { type: 'button', class: m ? '' : 'none', style: `--c:${m ? TYPE_COLOR[m.t] : '#8a93a5'}`, onclick: () => this.movePick(box, p, k, main) }, h('span.mt', null, m ? TYPE_IT[m.t] : 'Vuota'), h('b', null, m ? m.i : 'Scegli una mossa'), m && h('span.mi', null, h('em', null, m.c === 'T' ? 'Stato' : `${m.c === 'P' ? 'Fisica' : 'Speciale'} ${m.p > 1 ? m.p : ''}`), h('span.pp', null, 'Cambia'))); }))),
 					full ? h('section', null, h('h3', null, 'Allenamento'), h('div.flds', null, pick('Abilità', 'ability', base.a.map(a => [a, D.abilities[a]?.i || a])),
-						h('label.fld', null, h('small', null, 'Strumento'), h('button.pickb', { type: 'button', onclick: () => this.itemPick(box, p, main) }, D.items[p.item]?.i || 'Nessuno')), pick('Natura', 'nature', Object.keys(NATURES).map(n => [n, nat(n)])), !/^(ogerpon|terapagos)/.test(p.id) && pick('Teratipo', 'tera', [...Object.keys(D.types), 'Stellar'].map(t => [t, TYPE_IT[t]]))), h('p.hint', null, D.abilities[p.ability]?.x || ''))
-						: h('section', null, h('h3', null, 'Set pronto'), h('dl.setl', null, [['Abilità', D.abilities[c.ability]?.i], ['Strumento', D.items[c.item]?.i || 'Nessuno'], ['Natura', nat(c.nature)], ['Teratipo', TYPE_IT[c.tera]]].map(([a, b]) => h('div', null, h('dt', null, a), h('dd', null, b)))), h('p.hint', null, 'Per cambiare anche questi, crea la stanza con Squadra: Completa.')),
+						!noItem && h('label.fld', null, h('small', null, 'Strumento'), h('button.pickb', { type: 'button', onclick: () => this.itemPick(box, p, main) }, D.items[p.item]?.i || 'Nessuno')), pick('Natura', 'nature', Object.keys(NATURES).map(n => [n, nat(n)])), !noTera && !/^(ogerpon|terapagos)/.test(p.id) && pick('Teratipo', 'tera', [...Object.keys(D.types), 'Stellar'].map(t => [t, TYPE_IT[t]]))), h('p.hint', null, D.abilities[p.ability]?.x || ''))
+						: h('section', null, h('h3', null, 'Set pronto'), h('dl.setl', null, [['Abilità', D.abilities[c.ability]?.i], ['Strumento', noItem ? 'Non ammesso' : D.items[c.item]?.i || 'Nessuno'], ['Natura', nat(c.nature)], ['Teratipo', noTera ? 'Non ammesso' : TYPE_IT[c.tera]]].map(([a, b]) => h('div', null, h('dt', null, a), h('dd', null, b)))), h('p.hint', null, 'Per cambiare anche questi, crea la stanza con Squadra: Completa.')),
 					h('section', null, h('h3', null, 'Statistiche al livello 50', full && h('span.evs', null, 'EV rimasti ', sum)), bars)),
 				h('footer', null, h('button.btn.ghost', { onclick: () => { this.team.splice(this.team.indexOf(p), 1); close(); } }, 'Togli'), h('button.btn', { onclick: () => { Object.assign(p, fresh(p.id)); main(); } }, 'Ripristina set'), h('button.btn.red', { onclick: () => close() }, 'Fatto')));
 			box.parentNode.scrollTop = 0;

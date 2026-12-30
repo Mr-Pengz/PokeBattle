@@ -3,6 +3,7 @@
 const { Dex } = require('pokemon-showdown/dist/sim');
 const D = require('../public/data/dex.json');
 const S = require('../public/data/sets.json');
+const { banned } = require('../public/js/rules.js');
 const dex = Dex.forFormat('gen9nationaldexag');
 const STATS = ['hp', 'atk', 'def', 'spa', 'spd', 'spe'];
 const moveIds = Object.keys(D.moves);
@@ -16,7 +17,7 @@ function pool(id) {
 class TeamError extends Error {}
 const fail = m => { throw new TeamError(m); };
 
-function buildSet(p, full) {
+function buildSet(p, { full, items }) {
 	if (!p || typeof p !== 'object' || !listed.has(p.id)) fail('Pokémon non valido in squadra.');
 	const pre = S.presets[p.id], name = D.species[p.id].i, legal = pool(p.id);
 	const moves = Array.isArray(p.moves) ? [...new Set(p.moves)] : pre.moves;
@@ -36,6 +37,7 @@ function buildSet(p, full) {
 			evs = p.evs;
 		}
 	}
+	if (items === false) item = '';
 	// Ogerpon e Terapagos accettano un solo teratipo
 	if (['Ogerpon', 'Terapagos'].includes(dex.species.get(pre.species).baseSpecies)) tera = pre.tera;
 	let species = dex.species.get(pre.species);
@@ -57,16 +59,16 @@ function buildTeam(team, opts) {
 	if (team.length > opts.size) fail(`In questa stanza si usano al massimo ${opts.size} Pokémon.`);
 	const nums = new Set();
 	return team.map(p => {
-		const set = buildSet(p, opts.full), s = D.species[p.id];
+		const set = buildSet(p, opts), s = D.species[p.id], no = banned(s, opts);
 		if (nums.has(s.d)) fail(`${s.i}: non puoi avere due volte la stessa specie.`);
 		nums.add(s.d);
-		if (s.l && !opts.legends) fail(`${s.i}: i leggendari non sono ammessi in questa stanza.`);
+		if (no) fail(`${s.i} ${no}: non è ammesso in questa stanza.`);
 		return set;
 	});
 }
 const bst = id => D.species[id].b.reduce((a, b) => a + b);
 function randomTeam(opts, size, target) {
-	const ok = D.list.filter(id => !D.species[id].v && (opts.legends || !D.species[id].l));
+	const ok = D.list.filter(id => !D.species[id].v && !banned(D.species[id], opts));
 	let near = 60, cand;
 	do { cand = ok.filter(id => Math.abs(bst(id) - target) <= near); near += 40; } while (new Set(cand.map(i => D.species[i].d)).size < Math.max(size * 5, 20) && near < 600);
 	const out = [], nums = new Set(); let megas = 0;

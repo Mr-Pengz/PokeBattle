@@ -369,6 +369,7 @@ export class BattleView {
 	async $_activate([id, e, x]) { const w = this.who(id); if (!w) return this.say(T.activate('', id)); if (/^ability:/.test(e)) return this.abil(id, e); await this.say(T.activate(this.nm(w), e, x), 460); }
 	async $_fieldactivate([e]) { await this.say(/Perish/.test(e) ? 'Chi ha udito Ultimocanto andrà KO tra tre turni!' : T.name(e) + '!'); }
 	async $_zbroken([id]) { await this.say(`${this.n(id)} non riesce a proteggersi del tutto!`); }
+	$_message([t]) { return this.say(t); }
 	$win([n]) { this.ended = { win: n === this.names[this.me] }; }
 	$tie() { this.ended = { tie: true }; }
 
