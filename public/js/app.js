@@ -1,12 +1,14 @@
-import { D, h, store, settings, sprite, toast, modal, confirmBox, dexReady, setsReady } from './data.js';
+import { D, h, icon, store, press, toast, modal, confirmBox, dexReady, setsReady } from './data.js';
 import { net } from './net.js';
 import { Builder } from './builder.js';
 import { BattleView, settingsUI } from './battle.js';
 import { DEF, PRESETS, REGIONS, banned, cleanRules, presetOf, rulesText } from './rules.js';
+import { art } from './rogue/art.js';
+import { arenaScene, rogueScene } from './scenes.js';
 
 const app = document.getElementById('app');
 const st = { code: '', room: null, bv: null, bvId: 0, builder: null, view: '' };
-const opts = Object.assign({ double: false, full: false, size: 6, ...DEF }, store.get('opts', {}));
+const saved = store.get('opts', {}), opts = { double: !!saved.double, full: !!saved.full, size: saved.size || 6, ...cleanRules(saved) };
 const myName = () => store.get('name', '') || 'Allenatore';
 const hashCode = () => (/^#([A-Za-z0-9]{5})$/.exec(location.hash) || [])[1]?.toUpperCase() || '';
 const joinMsg = () => ({ t: 'join', code: st.code, name: myName(), bid: st.bvId, n: st.bv?.count || 0 });
@@ -31,30 +33,36 @@ async function rogue() {
 	catch (e) { console.error(e); app.replaceChildren(h('div.boot', null, h('p', null, 'Non riesco a caricare Rouguemon.'), h('button.btn.red', { onclick: () => go('#/') }, 'Torna al menu'))); }
 }
 function landing() {
-	st.view = 'landing'; const art = ids => h('span.mart', { 'aria-hidden': 'true' }, ids.map(id => { const p = sprite(D.species[id]); return h('img', { src: p.url, alt: '', class: p.kind !== '3d' ? 'px' : '' }); })), run = store.get('rogue', null);
-	app.replaceChildren(h('main.home.land', null, h('header.logo', null, h('div.ball'), h('h1', null, 'Scegli la modalità'), gear()),
-		h('button.mode.arena', { onclick: () => go('#/arena') }, art(['charizard', 'blastoise']), h('span.mtxt', null, h('b', null, 'PokéArena'), h('span', null, 'Componi la squadra e sfida un amico o la CPU.'))),
-		h('button.mode.rogue', { onclick: () => go('#/rogue') }, art(['bulbasaur', 'charmander', 'squirtle']), h('span.mtxt', null, h('b', null, 'Rouguemon'), h('span', null, run && !run.over ? 'Hai un viaggio in corso: riprendi da dove eri.' : 'Parti con uno starter e scegli la tua strada fino alla palestra. Anteprima.'))),
-		legal()));
+	st.view = 'landing'; const run = store.get('rogue', null);
+	const mode = (cls, name, scene, text, to) => h('button.mode', { class: cls, onclick: () => go(to) }, h('span.mname', null, name), h('span.mbox', null, scene, h('span.mtxt', null, text)));
+	app.replaceChildren(h('main.home.land', null, gear(),
+		mode('arena', 'PokéArena', arenaScene(), 'Sfida un amico o la CPU', '#/arena'),
+		mode('rogue', 'Rouguemon', rogueScene(), run && !run.over ? 'Riprendi il viaggio in corso' : 'Parti con uno starter e scegli la tua strada', '#/rogue'), legal()));
 }
 const legal = () => h('footer.legal', null, 'Progetto amatoriale non ufficiale, senza scopo di lucro. Motore e sprite: Pokémon Showdown. Nomi: PokéAPI. Pokémon è un marchio di Nintendo, Creatures e GAME FREAK.');
 
 // ---------- regole ----------
+const STARTER = ['charmander', 'totodile', 'mudkip', 'piplup', 'oshawott', 'froakie', 'rowlet', 'scorbunny', 'sprigatito'];
+// Interruttore: la Poké Ball scorre a destra e si colora quando la voce è ammessa.
+const toggle = (ic, label, text, r, k, cb) => h('button.sw', { type: 'button', role: 'switch', 'aria-checked': String(r[k]), onclick: () => { r[k] = !r[k]; cb(); } }, art(ic), h('span.swt', null, h('b', null, label), h('small', null, text)), h('span.track', { 'aria-hidden': 'true' }, h('span.ball')));
+// Massimo di Pokémon come fila di Poké Ball: si tocca l'ultima da accendere.
+const sizeRow = (r, min, cb) => h('div.balls', { role: 'group', 'aria-label': 'Massimo di Pokémon per squadra' }, [1, 2, 3, 4, 5, 6].map(n => h('button', { type: 'button', disabled: n < min, 'aria-label': `Massimo ${n}`, 'aria-pressed': String(r.size === n), class: n <= r.size ? 'on' : '', onclick: () => { r.size = n; cb(); } }, h('span.ball'), h('b', null, n))));
 function rulesModal(done) {
-	const r = cleanRules(opts), box = h('div.insp.rulesw'), total = () => D.list.filter(id => !banned(D.species[id], r)).length;
+	const min = opts.double ? 2 : 1, r = { ...cleanRules(opts), size: Math.max(min, opts.size) }, box = h('div.insp.rulesw'), all = DEF.gens;
+	const flip = g => { const l = all.filter(x => (x === g) !== r.gens.includes(x)); if (!l.length) return toast('Serve almeno una generazione.'); r.gens = l; draw(); };
+	const only = g => { r.gens = r.gens.length === 1 && r.gens[0] === g ? all : [g]; draw(); };
 	const draw = () => {
-		const cur = presetOf(r), n = total(), yes = [[true, 'Sì'], [false, 'No']], y = box.parentNode?.scrollTop || 0;
+		const cur = presetOf(r), n = D.list.filter(id => !banned(D.species[id], r)).length, y = box.parentNode?.scrollTop || 0, at = [...box.querySelectorAll('button')].indexOf(document.activeElement);
 		box.replaceChildren(h('h2', null, 'Regole della lotta'),
 			h('div.presets', null, PRESETS.map(p => h('button', { type: 'button', 'aria-pressed': String(p === cur), onclick: () => { Object.assign(r, DEF, p[2]); draw(); } }, h('b', null, p[0]), h('small', null, p[1])))),
-			h('h3', null, 'Personalizza'),
-			seg('Generazioni', r, 'gmode', [['all', 'Tutte'], ['only', 'Solo'], ['max', 'Fino a']], draw),
-			r.gmode !== 'all' && h('div.gens', { role: 'group', 'aria-label': 'Generazione' }, REGIONS.map((g, i) => h('button', { type: 'button', 'aria-pressed': String(r.gen === i + 1), onclick: () => { r.gen = i + 1; draw(); } }, h('b', null, i + 1), h('small', null, g)))),
-			seg('Leggendari', r, 'legends', yes, draw), seg('Megaevoluzioni', r, 'megas', yes, draw), seg('Teracristal', r, 'tera', yes, draw), seg('Strumenti', r, 'items', yes, draw),
-			r.megas && !r.items && h('p.hint', null, 'Senza strumenti restano fuori quasi tutte le megaevoluzioni, che usano una megapietra.'),
-			seg('Campo iniziale', r, 'field', [[false, 'Normale'], [true, 'Casuale']], draw),
-			r.field && h('p.hint', null, 'All’inizio parte un effetto a sorte per 5 turni: pioggia, sole, sabbia, neve, un terreno o Distortozona.'),
+			h('h3.big3', null, 'Personalizzazioni'),
+			h('div.rsec', null, h('div.rhd', null, h('b', null, 'Pokémon per squadra'), h('small', null, `Massimo ${r.size}`)), sizeRow(r, min, draw)),
+			h('div.rsec', null, h('div.rhd', null, h('b', null, 'Generazioni'), h('small', null, 'Tieni premuto per averne una sola')),
+				h('div.gens', { role: 'group', 'aria-label': 'Generazioni ammesse' }, REGIONS.map((name, i) => press(h('button', { type: 'button', class: 'g' + (i + 1), 'aria-pressed': String(r.gens.includes(i + 1)) }, icon(D.species[STARTER[i]]), h('span', null, h('b', null, name), h('small', null, `Gen ${i + 1}`))), () => flip(i + 1), () => { setTimeout(() => only(i + 1)); })))),
+			h('div.sws', null, toggle('legend', 'Leggendari', 'Mewtwo, Rayquaza e simili', r, 'legends', draw), toggle('mega', 'Megaevoluzioni', r.megas && !r.items ? 'Quasi tutte usano uno strumento' : 'Si attivano durante la lotta', r, 'megas', draw),
+				toggle('tera', 'Teracristal', 'Un cambio di tipo per lotta', r, 'tera', draw), toggle('bag', 'Strumenti', 'Avanzi, Focalnastro, bacche…', r, 'items', draw), toggle('field', 'Campo casuale', 'Meteo o terreno a sorte', r, 'field', draw)),
 			h('div.rfoot', null, h('span', null, `${n} Pokémon disponibili`), h('button.btn.red', { onclick: () => { Object.assign(opts, r); close(); done(); } }, 'Applica')));
-		if (box.parentNode) box.parentNode.scrollTop = y;
+		if (box.parentNode) { box.parentNode.scrollTop = y; if (at >= 0) box.querySelectorAll('button')[at]?.focus({ preventScroll: true }); }
 	};
 	draw(); const close = modal(box);
 }
@@ -66,7 +74,7 @@ function arena() {
 	const name = h('input', { id: 'name', maxLength: 16, placeholder: 'Il tuo nome', autocomplete: 'nickname', value: store.get('name', ''), oninput: e => store.set('name', e.target.value.trim()) });
 	const code = h('input', { placeholder: 'Codice', maxLength: 5, 'aria-label': 'Codice della stanza', autocomplete: 'off', autocapitalize: 'characters' });
 	const hint = h('p.hint', null, modeHint());
-	const rl = h('small'), rn = h('b'), showRules = () => { rn.textContent = presetOf(opts)?.[0] || 'Personalizzate'; rl.textContent = rulesText(opts).join(' · ') || 'Nessuna limitazione'; }; showRules();
+	const rl = h('small'), rn = h('b'), showRules = () => { rn.textContent = presetOf(opts)?.[0] || 'Personalizzate'; rl.textContent = [`Max ${opts.size} Pokémon`, ...rulesText(opts)].join(' · '); }; showRules();
 	const make = cpu => net.send({ t: 'create', opts, cpu, name: myName() });
 	const enter = c => { if (!/^[A-Z0-9]{5}$/.test(c)) return toast('Il codice ha 5 caratteri.'); st.code = c; net.send({ t: 'join', code: c, name: myName() }); };
 	app.replaceChildren(h('main.home', null,
@@ -74,9 +82,8 @@ function arena() {
 		h('label.namef', { htmlFor: 'name' }, h('span', null, 'Allenatore'), name),
 		inv ? h('section.card.inv', null, h('p', null, 'Sei stato sfidato! Stanza ', h('b', null, inv)), h('button.btn.red.wide', { onclick: () => enter(inv) }, 'Accetta la sfida'), h('button.btn.ghost.wide', { onclick: () => { history.replaceState(null, '', location.pathname + '#/arena'); arena(); } }, 'No, crea la mia lotta')) : [
 			h('section.card', null, h('h2', null, 'Nuova lotta'),
-				seg('Formato', opts, 'double', [[false, 'Singolo'], [true, 'Doppio']], saveOpts),
+				seg('Formato', opts, 'double', [[false, 'Singolo'], [true, 'Doppio']], () => { if (opts.double && opts.size < 2) opts.size = 2; saveOpts(); showRules(); }),
 				seg('Squadra', opts, 'full', [[false, 'Rapida'], [true, 'Completa']], saveOpts), hint,
-				seg('Massimo', opts, 'size', [1, 2, 3, 4, 5, 6].map(n => [n, n]), saveOpts),
 				h('button.rulesb', { type: 'button', onclick: () => rulesModal(() => { saveOpts(); showRules(); }) }, h('span', null, 'Regole'), h('span.rtx', null, rn, rl), h('i', { 'aria-hidden': 'true' }, '›')),
 				h('div.go', null, h('button.btn.red', { onclick: () => make(false) }, 'Sfida un amico'), h('button.btn.blue', { onclick: () => make(true) }, 'Contro la CPU'))),
 			h('form.card.join', { onsubmit: e => { e.preventDefault(); enter(code.value.trim().toUpperCase()); } }, h('span', null, 'Hai un codice?'), code, h('button.btn', null, 'Entra'))],

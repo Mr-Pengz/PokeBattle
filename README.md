@@ -18,6 +18,7 @@ In locale finisce in `logs/accessi.csv`. Per conservarlo online va collegato un 
 - **Rouguemon (anteprima):** viaggio a tappe con lotte automatiche, per ora Kanto fino a Brock. Gira tutto nel browser e si salva sul dispositivo.
 
 ## Struttura
+- `public/js/scenes.js` illustrazioni della pagina iniziale
 - `public/js/rules.js` regole e preset, condivise con il server · `public/js/rogue/core.js` regole, mappa e regioni di Rouguemon · `public/js/rogue/ui.js` le sue schermate · `public/js/rogue/art.js` icone e paesaggio della mappa
 - `server/index.js` file statici e WebSocket · `server/rooms.js` stanze, turni, riconnessione · `server/teams.js` validazione squadre · `server/ai.js` CPU · `server/access.js` registro accessi
 - `public/js/battle.js` scena e comandi · `fx.js` effetti · `text.js` testi italiani · `builder.js` squadra · `net.js` connessione

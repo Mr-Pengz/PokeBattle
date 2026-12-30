@@ -1,33 +1,37 @@
 // Regole della stanza: usate sia dal browser sia dal server, così filtrano allo stesso modo.
 export const REGIONS = ['Kanto', 'Johto', 'Hoenn', 'Sinnoh', 'Unima', 'Kalos', 'Alola', 'Galar', 'Paldea'];
-export const DEF = { gmode: 'all', gen: 1, legends: true, megas: true, tera: true, items: true, field: false };
+const ALL = REGIONS.map((_, i) => i + 1), upTo = n => ALL.slice(0, n);
+export const DEF = { gens: ALL, legends: true, megas: true, tera: true, items: true, field: false };
 export const PRESETS = [
 	['Libera', 'Tutto ammesso', {}],
 	['Equilibrata', 'Senza leggendari né megaevoluzioni', { legends: false, megas: false }],
-	['Solo Kanto', 'Solo i Pokémon della prima generazione', { gmode: 'only', gen: 1, megas: false, tera: false }],
-	['Retrò', 'Fino alla terza generazione', { gmode: 'max', gen: 3, megas: false, tera: false }],
+	['Solo Kanto', 'Solo i Pokémon della prima generazione', { gens: [1], megas: false, tera: false }],
+	['Retrò', 'Fino alla terza generazione', { gens: upTo(3), megas: false, tera: false }],
 	['Essenziale', 'Niente strumenti, megaevoluzioni o Tera', { megas: false, tera: false, items: false }],
 	['Caos', 'Tutto ammesso, con campo casuale', { field: true }],
 ];
 export function cleanRules(o) {
 	o = o && typeof o === 'object' ? o : {};
-	const r = { gmode: ['only', 'max'].includes(o.gmode) ? o.gmode : 'all', gen: Math.min(9, Math.max(1, o.gen | 0 || 1)), field: o.field === true };
+	// gmode/gen: formato usato fino a dicembre 2026, ancora presente nelle scelte salvate sui dispositivi
+	const n = Math.min(9, Math.max(1, o.gen | 0 || 1)), g = Array.isArray(o.gens) ? ALL.filter(x => o.gens.includes(x)) : o.gmode === 'only' ? [n] : o.gmode === 'max' ? upTo(n) : ALL;
+	const r = { gens: g.length ? g : ALL, field: o.field === true };
 	for (const k of ['legends', 'megas', 'tera', 'items']) r[k] = o[k] !== false;
 	return r;
 }
 // Restituisce il motivo per cui un Pokémon non è ammesso, o '' se lo è. G: generazione, r: serve uno strumento.
 export function banned(s, o) {
-	if (o.gmode === 'only' && s.G !== o.gen) return `non è della ${o.gen}ª generazione`;
-	if (o.gmode === 'max' && s.G > o.gen) return `è successivo alla ${o.gen}ª generazione`;
+	if (o.gens && !o.gens.includes(s.G)) return `è della ${s.G}ª generazione, esclusa dalle regole`;
 	if (o.legends === false && s.l) return 'è un leggendario';
 	if (o.megas === false && s.m) return 'è una megaevoluzione';
 	if (o.items === false && s.r) return 'ha bisogno di uno strumento';
 	return '';
 }
-export const presetOf = o => { const a = cleanRules(o); return PRESETS.find(p => { const b = { ...DEF, ...p[2] }; return Object.keys(DEF).every(k => a[k] === b[k] || (k === 'gen' && a.gmode === 'all')); }); };
+export const presetOf = o => { const a = cleanRules(o); return PRESETS.find(p => { const b = { ...DEF, ...p[2] }; return Object.keys(DEF).every(k => String(a[k]) === String(b[k])); }); };
+// [1, 2, 3, 6] → "1-3, 6"
+const ranges = l => l.reduce((a, n) => { const e = a.at(-1); if (e && e[1] === n - 1) e[1] = n; else a.push([n, n]); return a; }, []).map(([a, b]) => a === b ? a : `${a}-${b}`).join(', ');
 export function rulesText(o) {
 	const l = [];
-	if (o.gmode === 'only') l.push(`Solo ${o.gen}ª gen`); if (o.gmode === 'max') l.push(`Fino alla ${o.gen}ª gen`);
+	if (o.gens && o.gens.length < ALL.length) l.push(o.gens.length === 1 ? `Solo ${o.gens[0]}ª gen` : `Gen ${ranges(o.gens)}`);
 	if (o.legends === false) l.push('No leggendari'); if (o.megas === false) l.push('No mega'); if (o.tera === false) l.push('No Tera'); if (o.items === false) l.push('No strumenti'); if (o.field) l.push('Campo casuale');
 	return l;
 }

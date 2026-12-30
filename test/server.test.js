@@ -68,15 +68,16 @@ test('registro accessi: riga CSV corretta e senza token', async () => {
 	assert.match(row[1], /^"[\d-]+";"[\d:]+";"'=CMD\(\);""x""";"[0-9a-f]{8}";"1\.2\.3\.4";"Europe\/Rome";"it-IT"$/); assert.ok(!/tttt|Segreto|1x1/.test(t)); assert.equal(fs.readdirSync(path.dirname(f)).length, 2);
 });
 test('regole: filtri, preset e campo casuale', async () => {
-	const { cleanRules, banned, PRESETS, DEF, presetOf } = require('../public/js/rules.js'), n = o => D.list.filter(id => !banned(D.species[id], cleanRules(o)));
+	const { cleanRules, banned, PRESETS, DEF, presetOf, rulesText } = require('../public/js/rules.js'), n = o => D.list.filter(id => !banned(D.species[id], cleanRules(o)));
 	assert.ok(n({ gmode: 'only', gen: 1 }).every(id => D.species[id].d <= 151)); assert.ok(n({ gmode: 'max', gen: 3 }).every(id => D.species[id].d <= 386));
 	assert.ok(n({ gmode: 'only', gen: 1 }).includes('charizardmegax')); assert.ok(!n({ items: false }).includes('charizardmegax')); assert.ok(!n({ gmode: 'only', gen: 1 }).includes('raichualola'));
+	assert.deepEqual(cleanRules({ gens: [5, 2, 2] }).gens, [2, 5]); assert.ok(n({ gens: [2, 5] }).every(id => [2, 5].includes(D.species[id].G))); assert.deepEqual(rulesText(cleanRules({ gens: [1, 2, 3, 6] })), ['Gen 1-3, 6']);
 	for (const p of PRESETS) assert.equal(presetOf({ ...DEF, ...p[2] }), p);
-	assert.deepEqual(cleanRules({ gmode: 'x', gen: 99, field: 'si' }), { gmode: 'all', gen: 9, field: false, legends: true, megas: true, tera: true, items: true });
-	assert.throws(() => buildTeam([{ id: 'eevee' }], opt({ gmode: 'only', gen: 2 })), /generazione/); assert.equal(buildTeam([{ id: 'eevee', item: 'leftovers' }], opt({ full: true, items: false }))[0].item, '');
+	assert.deepEqual(cleanRules({ gens: ['x', 99], field: 'si' }), { gens: [1, 2, 3, 4, 5, 6, 7, 8, 9], field: false, legends: true, megas: true, tera: true, items: true });
+	assert.throws(() => buildTeam([{ id: 'eevee' }], opt({ gens: [2, 5] })), /generazione/); assert.equal(buildTeam([{ id: 'eevee', item: 'leftovers' }], opt({ full: true, items: false }))[0].item, '');
 	const err = console.error; let bad = 0; console.error = () => { bad++; };
 	for (let g = 0; g < 180; g++) {
-		const r = new Room(opt({ double: g % 2 > 0, field: true, tera: false, items: g % 4 > 1, legends: false, gmode: g % 3 ? 'only' : 'max', gen: g % 9 + 1 })), ws = [fake(), fake()]; r.join('a'.repeat(16), 'Anna', ws[0]); r.join('b'.repeat(16), 'Bob', ws[1]);
+		const r = new Room(opt({ double: g % 2 > 0, field: true, tera: false, items: g % 4 > 1, legends: false, gens: g % 3 ? [g % 9 + 1] : [1, g % 9 + 1] })), ws = [fake(), fake()]; r.join('a'.repeat(16), 'Anna', ws[0]); r.join('b'.repeat(16), 'Bob', ws[1]);
 		for (const i of [0, 1]) r.ready(i, randomTeam(r.opts, 6, 480)); assert.equal(r.state, 'battle', JSON.stringify(ws[0].got.at(-1)));
 		for (let k = 0; r.state === 'battle' && k < 1500; k++) for (const i of [0, 1]) { const q = r.reqs[i]; if (r.state !== 'battle' || !q || q.wait || r.chosen[i]) continue; assert.ok(!JSON.stringify(q).includes('canTerastallize')); r.choose(i, ai.choose(r.battle, r.battle.sides[i]), q.rqid); if (r.state === 'battle' && !r.chosen[i] && r.reqs[i].rqid === q.rqid) r.choose(i, 'default', q.rqid); }
 		assert.equal(r.state, 'end'); assert.ok(!r.crashed); const j = r.logs[0].findIndex(l => l.includes('si trasforma')); assert.match(r.logs[0][j + 1], /^\|-(weather|fieldstart)\|/); r.leave(0); r.leave(1);

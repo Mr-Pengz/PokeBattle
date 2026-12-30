@@ -14,11 +14,19 @@ const ICONS = {
 	rarecandy: `<path d="M16 17 6 9l1 11zM32 31l10 8-1-11z" fill="#8cc0ff" ${o}/><circle cx="24" cy="24" r="11.500" fill="#3f7fe0" ${o}/><path d="M17 23a7 7 0 0 1 6-6" fill="none" stroke="#cfe4ff" stroke-width="3" stroke-linecap="round"/>`,
 };
 ICONS.bag = ICONS.item;
+// icone delle regole di PokéArena
+Object.assign(ICONS, {
+	tera: `<path d="M24 5 40 17 34 40H14L8 17z" fill="#7be0e6" ${o}/><path d="M24 5 17 19l7 21 7-21z" fill="#d3fbff"/><path d="M8 17l9 2h14l9-2M17 19l7 21 7-21M24 5l-7 14M24 5l7 14" fill="none" stroke="${K}" stroke-width="1.600" stroke-linejoin="round"/>`,
+	mega: `<circle cx="24" cy="24" r="17.500" fill="#f7f1ff" ${o}/><path d="M12 33c10-2 6-14 13-17 5-2 8 1 10 3" fill="none" stroke="#e8483c" stroke-width="5" stroke-linecap="round"/><path d="M14 20c4-3 8-1 9 4 1 6 5 9 11 6" fill="none" stroke="#2b8fd1" stroke-width="5" stroke-linecap="round"/><path d="M13 16a14 14 0 0 1 7-5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`,
+	legend: `<path d="M7 36 4 14l11 9 9-16 9 16 11-9-3 22z" fill="#ffd23d" ${o}/><path d="M7 36h34v5H7z" fill="#e0a21c" ${o}/><circle cx="24" cy="29" r="3.600" fill="#e8483c" stroke="${K}" stroke-width="1.800"/><path d="M11 24l1 7" stroke="#fff3b8" stroke-width="2.600" stroke-linecap="round"/>`,
+	field: `<path d="M31 6v4M42 17h-4M39 9l-3 3" ${o}/><circle cx="30" cy="18" r="8" fill="#ffd23d" ${o}/><path d="M13 34a8 8 0 0 1 1-16 10 10 0 0 1 18 3 7 7 0 0 1 1 13z" fill="#fff" ${o}/><path d="m16 39-2 4M25 39l-2 4M34 39l-2 4" stroke="#2b8fd1" stroke-width="3" stroke-linecap="round"/>`,
+});
+export const ICON = (id, x, y, w) => `<svg x="${x}" y="${y}" width="${w}" height="${w}" viewBox="0 0 48 48">${ICONS[id]}</svg>`;
 export const has = id => id in ICONS, art = id => wrap('vi', '0 0 48 48', ICONS[id]);
 
 // ---------- paesaggio ----------
 const sh = (x, y, a, b) => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="#1d5a3340"/>`;
-const DEC = {
+export const DEC = {
 	pine: [46, 64, sh(23, 58, 17, 5) + '<path d="M20 46h6v13h-6z" fill="#7a4e2c"/><path d="M23 3 38 27H8zM23 14l17 24H6z" fill="#2f8a4d"/><path d="M23 26 43 51H3z" fill="#25743f"/><path d="M23 3 15 16l8-3zM23 20 11 35l12-5zM23 32 8 49l15-6z" fill="#58b468"/>'],
 	tree: [54, 60, sh(27, 54, 18, 5) + '<path d="M23 38h8v17h-8z" fill="#8a5a33"/><path d="M23 38h3v17h-3z" fill="#a9743f"/><circle cx="15" cy="29" r="13" fill="#2f8a4d"/><circle cx="39" cy="29" r="13" fill="#2f8a4d"/><circle cx="27" cy="20" r="17" fill="#3a9d55"/><circle cx="21" cy="15" r="9" fill="#62c06c"/><circle cx="13" cy="26" r="5" fill="#55b362"/>'],
 	bush: [40, 26, sh(20, 22, 18, 4) + '<circle cx="10" cy="16" r="8" fill="#2f8a4d"/><circle cx="30" cy="16" r="8" fill="#2f8a4d"/><circle cx="20" cy="12" r="11" fill="#3a9d55"/><circle cx="16" cy="9" r="5" fill="#62c06c"/><circle cx="27" cy="14" r="2" fill="#e8483c"/><circle cx="12" cy="17" r="2" fill="#e8483c"/>'],
