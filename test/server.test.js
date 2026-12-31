@@ -84,3 +84,20 @@ test('regole: filtri, preset e campo casuale', async () => {
 	}
 	console.error = err; assert.equal(bad, 0);
 });
+test('CPU: non sceglie mosse che falliscono di sicuro', () => {
+	const o = opt({ items: false }), poltergeist = D.moves.poltergeist.n;
+	for (const id of ['golurk', 'dhelmise', 'persian']) { const m = buildTeam([{ id }], o)[0].moves; assert.equal(m.length, 4); assert.ok(!m.includes(poltergeist) && !m.includes('Switcheroo'), m.join()); }
+	assert.ok(buildTeam([{ id: 'golurk' }], opt({}))[0].moves.includes(poltergeist));
+	// anche ricevendo la mossa in squadra, senza strumenti in gioco non la usa mai
+	let used = 0, turns = 0; const count = {};
+	for (let g = 0; g < 60; g++) {
+		const r = new Room(opt({ items: g % 2 > 0, double: g % 4 > 1 })), ws = [fake(), fake()]; r.join('a'.repeat(16), 'Anna', ws[0]); r.join('b'.repeat(16), 'Bob', ws[1]);
+		const t = g % 2 ? randomTeam(r.opts, 6, 480) : ['golurk', 'dhelmise', 'spiritomb'].map(id => ({ id, moves: ['poltergeist', ...S.presets[id].moves.filter(m => m !== 'poltergeist')].slice(0, 4) }));
+		for (const i of [0, 1]) r.ready(i, t); assert.equal(r.state, 'battle', JSON.stringify(ws[0].got.at(-1)));
+		for (let k = 0; r.state === 'battle' && k < 1500; k++) for (const i of [0, 1]) { const q = r.reqs[i]; if (r.state !== 'battle' || !q || q.wait || r.chosen[i]) continue; r.choose(i, ai.choose(r.battle, r.battle.sides[i]), q.rqid); if (r.state === 'battle' && !r.chosen[i] && r.reqs[i].rqid === q.rqid) r.choose(i, 'default', q.rqid); }
+		assert.equal(r.state, 'end'); assert.ok(!r.crashed); const l = r.logs[0]; turns += r.battle.turn;
+		l.forEach((x, j) => { const m = /^\|move\|[^|]*\|([^|]*)/.exec(x); if (!m) return; if (m[1] === poltergeist && !(g % 2)) used++; for (let z = j + 1; z < l.length && !/^\|(move|turn|switch|upkeep)/.test(l[z]); z++) if (/^\|-fail\|/.test(l[z])) { count[m[1]] = (count[m[1]] || 0) + 1; break; } });
+		r.leave(0); r.leave(1);
+	}
+	console.log('mosse fallite in', turns, 'turni:', JSON.stringify(count)); assert.equal(used, 0);
+});

@@ -35,3 +35,12 @@ export function rulesText(o) {
 	if (o.legends === false) l.push('No leggendari'); if (o.megas === false) l.push('No mega'); if (o.tera === false) l.push('No Tera'); if (o.items === false) l.push('No strumenti'); if (o.field) l.push('Campo casuale');
 	return l;
 }
+// Mosse che senza strumenti falliscono sempre: nei set pronti lasciano il posto alla migliore mossa affidabile ancora disponibile.
+const NEED_ITEM = ['poltergeist', 'fling', 'naturalgift', 'trick', 'switcheroo', 'bestow', 'recycle', 'stuffcheeks', 'belch'];
+export function setMoves(moves, legal, s, M, items) {
+	const out = items === false ? moves.filter(m => !NEED_ITEM.includes(m)) : [...moves]; if (out.length === moves.length) return out;
+	const score = id => { const m = M[id]; return m.p * (s.t.includes(m.t) ? 1.5 : 1) * (m.c === 'P' ? s.b[1] : s.b[3]) * (out.some(o => M[o].c !== 'T' && M[o].t === m.t) ? .4 : 1); };
+	const ok = [...legal].filter(id => { const m = M[id]; return m.c !== 'T' && m.p >= 50 && m.p <= 100 && (!m.a || m.a >= 85) && !NEED_ITEM.includes(id) && !['dreameater', 'snore', 'focuspunch', 'lastresort', 'synchronoise', 'suckerpunch', 'spitup', 'steelroller', 'doubleshock', 'fly', 'dig', 'dive', 'bounce', 'phantomforce'].includes(id); });
+	while (out.length < moves.length) { const b = ok.filter(id => !out.includes(id)).sort((a, c) => score(c) - score(a))[0]; if (!b) break; out.push(b); }
+	return out;
+}

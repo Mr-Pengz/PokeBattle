@@ -30,14 +30,14 @@ function route() {
 async function rogue() {
 	st.view = 'rogue'; app.replaceChildren(h('div.boot', null, h('div.ball.spin'), h('p', null, 'Caricamento…')));
 	try { const m = await import('./rogue/ui.js'); if (location.hash === '#/rogue') leaveRogue = await m.start(app, () => go('#/')); }
-	catch (e) { console.error(e); app.replaceChildren(h('div.boot', null, h('p', null, 'Non riesco a caricare Rouguemon.'), h('button.btn.red', { onclick: () => go('#/') }, 'Torna al menu'))); }
+	catch (e) { console.error(e); app.replaceChildren(h('div.boot', null, h('p', null, 'Non riesco a caricare Roguemon.'), h('button.btn.red', { onclick: () => go('#/') }, 'Torna al menu'))); }
 }
 function landing() {
 	st.view = 'landing'; const run = store.get('rogue', null);
 	const mode = (cls, name, scene, text, to) => h('button.mode', { class: cls, onclick: () => go(to) }, h('span.mname', null, name), h('span.mbox', null, scene, h('span.mtxt', null, text)));
 	app.replaceChildren(h('main.home.land', null, gear(),
 		mode('arena', 'PokéArena', arenaScene(), 'Sfida un amico o la CPU', '#/arena'),
-		mode('rogue', 'Rouguemon', rogueScene(), run && !run.over ? 'Riprendi il viaggio in corso' : 'Parti con uno starter e scegli la tua strada', '#/rogue'), legal()));
+		mode('rogue', 'Roguemon', rogueScene(), run && !run.over ? 'Riprendi il viaggio in corso' : 'Parti con uno starter e scegli la tua strada', '#/rogue'), legal()));
 }
 const legal = () => h('footer.legal', null, 'Progetto amatoriale non ufficiale, senza scopo di lucro. Motore e sprite: Pokémon Showdown. Nomi: PokéAPI. Pokémon è un marchio di Nintendo, Creatures e GAME FREAK.');
 

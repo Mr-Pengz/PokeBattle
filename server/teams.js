@@ -3,7 +3,7 @@
 const { Dex } = require('pokemon-showdown/dist/sim');
 const D = require('../public/data/dex.json');
 const S = require('../public/data/sets.json');
-const { banned } = require('../public/js/rules.js');
+const { banned, setMoves } = require('../public/js/rules.js');
 const dex = Dex.forFormat('gen9nationaldexag');
 const STATS = ['hp', 'atk', 'def', 'spa', 'spd', 'spe'];
 const moveIds = Object.keys(D.moves);
@@ -20,7 +20,7 @@ const fail = m => { throw new TeamError(m); };
 function buildSet(p, { full, items }) {
 	if (!p || typeof p !== 'object' || !listed.has(p.id)) fail('Pokémon non valido in squadra.');
 	const pre = S.presets[p.id], name = D.species[p.id].i, legal = pool(p.id);
-	const moves = Array.isArray(p.moves) ? [...new Set(p.moves)] : pre.moves;
+	const moves = Array.isArray(p.moves) ? [...new Set(p.moves)] : setMoves(pre.moves, legal, D.species[p.id], D.moves, items);
 	if (!moves.length || moves.length > 4) fail(`${name}: servono da 1 a 4 mosse.`);
 	for (const m of moves) if (!legal.has(m)) fail(`${name} non può imparare una delle mosse scelte.`);
 	let { item, ability, nature, evs, tera } = pre;

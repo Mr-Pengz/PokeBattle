@@ -3,11 +3,33 @@
 const IMMUNE = { levitate: 'Ground', eartheater: 'Ground', voltabsorb: 'Electric', lightningrod: 'Electric', motordrive: 'Electric', waterabsorb: 'Water', stormdrain: 'Water', dryskin: 'Water', flashfire: 'Fire', wellbakedbody: 'Fire', sapsipper: 'Grass' };
 const boost = n => n >= 0 ? (2 + n) / 2 : 2 / (2 - n);
 
+// Vero se la mossa fallirebbe di sicuro contro questo bersaglio. Le condizioni del motore elencate in PURE si limitano
+// a leggere lo stato della lotta, quindi si possono interrogare prima di scegliere; le altre sono riscritte in RULES.
+const PURE = new Set('auroraveil belch clangoroussoul filletaway followme lastresort poltergeist ragepowder sleeptalk snore spitup steelroller stockpile stuffcheeks swallow teleport'.split(' '));
+const first = (b, u) => u.activeMoveActions > 0, noItem = (b, u) => !u.item, solo = b => b.activePerHalf === 1;
+const future = (b, u, t) => !!t.side.slotConditions[t.position]?.futuremove, noBench = (b, u) => !b.canSwitch(u.side), noType = x => (b, u) => !u.hasType(x);
+const RULES = {
+	fakeout: first, firstimpression: first, matblock: first, fling: noItem, naturalgift: noItem, recycle: (b, u) => !!u.item || !u.lastItem, trick: (b, u, t) => !u.item && !t.item, switcheroo: (b, u, t) => !u.item && !t.item, bestow: (b, u, t) => !u.item || !!t.item,
+	futuresight: future, doomdesire: future, healingwish: noBench, lunardance: noBench, shedtail: (b, u) => noBench(b, u) || u.hp <= u.maxhp / 2, batonpass: noBench, revivalblessing: (b, u) => !u.side.pokemon.some(p => p.fainted),
+	aurawheel: (b, u) => u.species.baseSpecies !== 'Morpeko', hyperspacefury: (b, u) => u.species.name !== 'Hoopa-Unbound', darkvoid: (b, u) => u.species.baseSpecies !== 'Darkrai', doubleshock: noType('Electric'), burnup: noType('Fire'),
+	disable: (b, u, t) => !t.lastMove, encore: (b, u, t) => !t.lastMove, destinybond: (b, u) => !!u.volatiles['destinybond'], psychoshift: (b, u, t) => !u.status || !!t.status, rest: (b, u) => u.hp === u.maxhp || u.status === 'slp', substitute: (b, u) => u.hp <= u.maxhp / 4 || !!u.volatiles['substitute'],
+	helpinghand: solo, allyswitch: solo, spotlight: solo, splash: () => true, celebrate: () => true, happyhour: () => true, holdhands: () => true,
+};
+function fails(battle, user, move, target) {
+	if (RULES[move.id]?.(battle, user, target)) return true;
+	if (PURE.has(move.id) && typeof move.onTry === 'function' && move.onTry.call(battle, user, target, move) === false) return true;
+	if (typeof move.onTryImmunity === 'function' && !move.onTryImmunity.call(battle, target, user, move)) return true;
+	const foe = target.side !== user.side && move.target !== 'self';
+	if (foe && move.flags.powder && (target.hasType('Grass') || target.ability === 'overcoat' || target.item === 'safetygoggles')) return true;
+	if (foe && (move.flags.sound && target.ability === 'soundproof' || move.flags.bullet && target.ability === 'bulletproof')) return true;
+	if (foe && move.category === 'Status' && (target.ability === 'goodasgold' || target.ability === 'magicbounce' && move.flags.reflectable || user.ability === 'prankster' && target.hasType('Dark'))) return true;
+	const v = move.volatileStatus; return move.category === 'Status' && !!v && !!(move.target === 'self' ? user : target).volatiles[v] && !move.stallingMove && v !== 'stockpile';
+}
 function damage(battle, user, move, target) {
 	if (move.category === 'Status') return 0;
 	if (move.damage === 'level') return user.level / target.hp;
 	const bp = (move.basePower || 60) * (Array.isArray(move.multihit) ? 3.1 : move.multihit || 1);
-	if (move.basePower === 1) return 0;
+	if (move.basePower === 1 || fails(battle, user, move, target)) return 0;
 	const type = move.id === 'terablast' && user.terastallized ? user.teraType : move.type;
 	if (!battle.dex.getImmunity(type, target.getTypes())) return 0;
 	if (IMMUNE[target.ability] === type) return 0;
@@ -25,20 +47,25 @@ function damage(battle, user, move, target) {
 	if (/raindance|primordialsea/.test(w)) dmg *= type === 'Water' ? 1.5 : type === 'Fire' ? .5 : 1;
 	return dmg / target.hp;
 }
+const NEVER = -100; // sotto qualsiasi alternativa: scelta solo se non c'è altro da fare
 function scoreMove(battle, user, move, target) {
 	const acc = move.accuracy === true ? 1 : move.accuracy / 100, hp = user.hp / user.maxhp;
+	if (fails(battle, user, move, target)) return NEVER;
+	// se la stessa mossa è appena andata a vuoto per un motivo non previsto, meglio provare altro
+	if (user.lastMove?.id === move.id && user.moveLastTurnResult === false && acc === 1) return 5;
 	if (move.category !== 'Status') {
-		if ((move.id === 'fakeout' || move.id === 'firstimpression') && user.activeMoveActions > 0) return 0;
-		if (move.id === 'dreameater' && target.status !== 'slp') return 0;
 		const d = damage(battle, user, move, target);
 		let s = Math.min(d, 1.1) * 100 * acc;
 		if (d >= 1) s += 35 + (move.priority > 0 ? 25 : 0);
 		if (move.flags.charge || move.flags.recharge) s *= .55;
+		if (move.id === 'focuspunch') s *= .3;
 		if (move.selfdestruct) s *= hp < .3 ? .8 : .2;
 		return s;
 	}
 	if (move.status || move.volatileStatus === 'yawn') {
 		if (target.status || target.volatiles['substitute'] || !battle.dex.getImmunity(move.status || 'slp', target.getTypes())) return 0;
+		if (move.status && target.isGrounded() && (battle.field.isTerrain('mistyterrain') || move.status === 'slp' && battle.field.isTerrain('electricterrain')) || target.side.sideConditions['safeguard']) return NEVER;
+		if (move.status === 'slp' && target.side.pokemon.some(p => p.hp && p.status === 'slp')) return NEVER; // Sleep Clause
 		if (move.type === 'Electric' && !battle.dex.getImmunity('Electric', target.getTypes())) return 0;
 		return (move.status === 'slp' ? 62 : 42) * acc;
 	}
@@ -116,4 +143,4 @@ function choose(battle, side) {
 		return c;
 	}).join(', ');
 }
-module.exports = { choose };
+module.exports = { choose, fails };

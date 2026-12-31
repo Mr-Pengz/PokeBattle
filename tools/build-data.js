@@ -216,7 +216,7 @@ function pickItem(sp, moves, ability) {
 	const w = (f, o) => { const p = path.join(ROOT, f); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, JSON.stringify(o)); console.log(f, (fs.statSync(p).size / 1024).toFixed(0) + 'KB'); };
 	w('public/data/dex.json', { species, list, moves, items, abilities, types });
 	w('public/data/sets.json', { pools: poolsPacked, presets });
-	console.log('ora esegui: node tools/build-rogue.js (generazioni e dati Rouguemon)');
+	console.log('ora esegui: node tools/build-rogue.js (generazioni e dati Roguemon)');
 	console.log('selezionabili', list.length, 'numeri', new Set(list.map(i => species[i].d)).size, 'mega', list.filter(i => species[i].m).length);
 	console.log('senza nome it: mosse', mi.filter(m => !itMoves[m] && !moves[m].z).length, 'abilità', Object.keys(abilities).filter(a => !itAbil[a]).length, 'strumenti', Object.keys(items).filter(a => !itItems[a]).join());
 	console.log('senza sprite gen5', missing.join());

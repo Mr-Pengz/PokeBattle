@@ -12,17 +12,14 @@ export function arenaScene() {
 	for (let r = 0; r < 5; r++) for (let i = 0; i < 38; i++) { const x = i * 11 + (r % 2) * 5.5 - 4, y = 82 + r * 13 + Math.abs(x - 200) ** 2 / 2600; crowd += `<circle cx="${x}" cy="${y}" r="3.700" fill="${col[(i * 7 + r * 11 + i * i) % 6]}" opacity="${.5 + r * .1}"/>`; }
 	const flags = [40, 92, 144, 200, 256, 308, 360].map((x, i) => `<path d="M${x - 11} ${66 + Math.abs(x - 200) ** 2 / 2600}h22l-11 19z" fill="${['#e8483c', '#ffd23d', '#2b67c4'][i % 3]}"/>`).join('');
 	const lamp = (x, d) => `<path d="M${x} 38 ${x + d * 40} 280h${d * 130}z" fill="#fff" opacity=".13"/><path d="M${x - 3} 40h6v60h-6z" fill="#33405f"/><rect x="${x - 21}" y="18" width="42" height="25" rx="4" fill="#33405f"/>${[-12, 0, 12].map(a => `<circle cx="${x + a}" cy="26" r="4.300" fill="#fffbe0"/><circle cx="${x + a}" cy="35.500" r="4.300" fill="#fffbe0"/>`).join('')}`;
-	return wrap(`<defs><linearGradient id="sA" x2="0" y2="1"><stop stop-color="#2d4c9c"/><stop offset=".5" stop-color="#7fb6ee"/></linearGradient><linearGradient id="fA"><stop stop-color="#ffb52e"/><stop offset="1" stop-color="#ff5a2a"/></linearGradient><linearGradient id="wA"><stop stop-color="#4aa3f0"/><stop offset="1" stop-color="#9adcff"/></linearGradient></defs>
+	return wrap(`<defs><linearGradient id="sA" x2="0" y2="1"><stop stop-color="#2d4c9c"/><stop offset=".5" stop-color="#7fb6ee"/></linearGradient></defs>
 		<rect width="400" height="280" fill="url(#sA)"/>${cloud(120, 14, .8, .5)}${cloud(222, 30, .6, .4)}
 		<path d="M0 84Q200 52 400 84V190H0z" fill="#26335c"/><path d="M0 84Q200 52 400 84v7Q200 59 0 91z" fill="#4b5d94"/>${crowd}
 		<path d="M0 158Q200 132 400 158V280H0z" fill="#e8483c"/><path d="M0 164Q200 138 400 164V280H0z" fill="#fff"/><path d="M0 170Q200 144 400 170V280H0z" fill="#63b45c"/>
 		<path d="M0 190Q200 164 400 190v20Q200 186 0 210zM0 234Q200 212 400 234v26Q200 240 0 260z" fill="#73c46a"/>
 		<g fill="none" stroke="#fff" stroke-width="4" opacity=".85"><ellipse cx="200" cy="222" rx="150" ry="42"/><path d="M50 222h122M228 222h122"/><ellipse cx="200" cy="222" rx="28" ry="9"/></g>${flags}${lamp(46, 1)}${lamp(354, -1)}
 		<ellipse cx="103" cy="236" rx="66" ry="17" fill="#3d8a45"/><ellipse cx="103" cy="232" rx="66" ry="17" fill="#8fd67f"/><ellipse cx="299" cy="236" rx="62" ry="17" fill="#3d8a45"/><ellipse cx="299" cy="232" rx="62" ry="17" fill="#8fd67f"/>
-		${mon('charizard', 34, 104, 136, 132, true)}${mon('blastoise', 242, 124, 116, 112)}
-		<g class="clash"><path d="M150 152Q176 138 204 160 178 174 150 166z" fill="url(#fA)"/><path d="M158 156Q180 150 202 160 180 167 158 162z" fill="#ffe88a"/><path d="M258 154Q230 142 198 160 228 176 258 168z" fill="url(#wA)"/><path d="M250 158Q228 152 200 160 226 168 250 164z" fill="#e6f8ff"/>
-		<path d="m201 122 7 23 21-13-12 22 25 6-25 7 12 21-21-12-7 23-7-23-21 12 12-21-25-7 25-6-12-22 21 13z" fill="#ffd23d" stroke="#1b2233" stroke-width="3" stroke-linejoin="round"/><path d="m201 141 4 13 12-3-8 9 8 9-12-3-4 12-4-12-12 3 8-9-8-9 12 3z" fill="#fff"/></g>
-		<g fill="#ff9a3c"><circle cx="172" cy="128" r="3.500"/><circle cx="160" cy="186" r="2.500"/></g><g fill="#c4ecff"><circle cx="232" cy="126" r="3.500"/><circle cx="246" cy="184" r="3"/><circle cx="224" cy="194" r="2.200"/></g>`);
+		${mon('charizard', 34, 104, 136, 132, true)}${mon('blastoise', 242, 124, 116, 112)}`);
 }
 export function rogueScene() {
 	const road = 'M-10 246C60 262 92 214 150 210S262 236 296 200 238 156 262 128 320 116 322 98';

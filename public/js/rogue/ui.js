@@ -1,4 +1,4 @@
-// Rouguemon: schermate. Le regole stanno in core.js; qui si disegna lo stato e si raccolgono le scelte.
+// Roguemon: schermate. Le regole stanno in core.js; qui si disegna lo stato e si raccolgono le scelte.
 import { D, CDN, h, icon, typeChip, sprite, store, settings, modal, toast as say, confirmBox, TYPE_IT, TYPE_COLOR, STAT_IT, press } from '../data.js';
 import { BattleView, settingsUI } from '../battle.js';
 import { REGIONS as GENS } from '../rules.js';
@@ -41,7 +41,7 @@ const act = fn => { sfx('tap'); fn(); draw(); };
 // ---------- inizio ----------
 function regions() {
 	view = 'pick'; run = null;
-	page(top('Rouguemon', 'Scegli la regione', quit), h('div.regs', null, GENS.map((g, i) => { const r = Object.keys(C.REGIONS).find(k => C.REGIONS[k].name === g); return h('button.reg', { type: 'button', disabled: !r, onclick: () => starters(r) }, h('small', null, `${i + 1}ª generazione`), h('b', null, g), h('span', null, r ? 'Anteprima: fino alla prima palestra' : 'In arrivo')); })));
+	page(top('Roguemon', 'Scegli la regione', quit), h('div.regs', null, GENS.map((g, i) => { const r = Object.keys(C.REGIONS).find(k => C.REGIONS[k].name === g); return h('button.reg', { type: 'button', disabled: !r, onclick: () => starters(r) }, h('small', null, `${i + 1}ª generazione`), h('b', null, g), h('span', null, r ? 'Anteprima: fino alla prima palestra' : 'In arrivo')); })));
 }
 function starters(region) {
 	let cur = null; view = 'pick';
@@ -64,12 +64,16 @@ function mapView() {
 	const nodes = rows.flatMap((row, r) => row.map((n, c) => {
 		const [a, b] = pt(r, c), ok = C.reachable(run, r, c), been = run.path[r] === c;
 		return press(h('button.node', { type: 'button', class: `n-${n.k}${ok ? ' ok' : ''}${been ? ' been' : ''}${r === cur && been ? ' here' : ''}${!been && r <= cur ? ' lost' : ''}`, style: `left:${a}%;top:${b}px`, 'aria-label': `${C.NODES[n.k][0]}${ok ? ', raggiungibile' : ''}` }, h('span.nart', null, nodeArt(n))),
-			() => ok ? act(() => C.enter(run, r, c)) : say(what(n), 2600), () => { say(what(n), 4000); });
+			() => ok ? (act(() => C.enter(run, r, c)), n.k === 'center' && healed()) : say(what(n), 2600), () => { say(what(n), 4000); });
 	}));
 	const seed = [...JSON.stringify(rows)].reduce((a, c) => Math.imul(a, 31) + c.charCodeAt(0) | 0, 7);
 	const scroll = h('div.rmap', null, h('div.rfield', { style: `height:${H}px` }, svg, scenery(H, W, pts, segs, seed), nodes));
 	app.replaceChildren(h('main.rg.onmap', null, h('div.rwrap', null, scroll, top(`${C.REGIONS[run.region].name} · ${M.name}`, `Tappa ${Math.min(cur + 2, rows.length)} di ${rows.length}`), bagBtn('bagf')), h('footer.dock', null, teamRow())));
 	scroll.scrollTop = y(Math.min(cur + 1, rows.length - 1)) - scroll.clientHeight * .48;
+}
+// Centro Pokémon: avviso sopra la mappa, che sparisce toccando un punto qualsiasi.
+function healed() {
+	sfx('heal'); const close = modal(h('div.popc', { onclick: () => close() }, art('center'), h('h2', null, 'Centro Pokémon'), h('p', null, 'La squadra è di nuovo in piena forma!'), h('div.popt', null, run.team.map(m => h('span', null, icon(C.sp(m)), bar(m)))), h('small', null, 'Tocca per continuare')));
 }
 const bagCount = () => Object.values(run.bag).reduce((a, b) => a + b, 0);
 const bagBtn = cls => h('button', { type: 'button', class: cls, 'aria-label': `Borsa, ${bagCount()} oggetti`, onclick: bagSheet }, art('bag'), h('b', null, bagCount()));

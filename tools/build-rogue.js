@@ -1,4 +1,4 @@
-// Genera public/data/rogue.json (evoluzioni e icone della modalità Rouguemon) e segna in dex.json
+// Genera public/data/rogue.json (evoluzioni e icone della modalità Roguemon) e segna in dex.json
 // generazione (G) e forme che richiedono uno strumento (r). Uso: node tools/build-rogue.js
 'use strict';
 const fs = require('fs'), path = require('path');

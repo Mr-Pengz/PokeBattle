@@ -1,4 +1,4 @@
-// Disegni vettoriali della mappa di Rouguemon: icone delle tappe e paesaggio.
+// Disegni vettoriali della mappa di Roguemon: icone delle tappe e paesaggio.
 import { h } from '../data.js';
 const K = '#1b2233', wrap = (cls, vb, body) => { const e = h('span', { class: cls, 'aria-hidden': 'true' }); e.innerHTML = `<svg viewBox="${vb}">${body}</svg>`; return e; };
 const o = `stroke="${K}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"`;

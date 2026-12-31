@@ -24,7 +24,7 @@ function play(seed, starter, smart) {
 	}
 	assert.ok(run.over); return run;
 }
-test('Rouguemon: partite complete e difficoltà', () => {
+test('Roguemon: partite complete e difficoltà', () => {
 	const out = {};
 	for (const st of ['bulbasaur', 'charmander', 'squirtle']) for (const smart of [true, false]) {
 		let w = 0, lv = 0, boss = 0; const n = 400; for (let i = 0; i < n; i++) { const r = play(i * 977 + 5, st, smart); if (r.over === 'win') w++; if (r.at[0] === C.ROWS) { boss++; lv += r.team[0].lv; } }
@@ -33,8 +33,8 @@ test('Rouguemon: partite complete e difficoltà', () => {
 	}
 	console.log(out);
 });
-test('Rouguemon: stesso seme, stessa partita', () => { assert.deepEqual(play(42, 'squirtle', true), play(42, 'squirtle', true)); });
-test('Rouguemon: solo mosse del proprio tipo e della categoria giusta', () => {
+test('Roguemon: stesso seme, stessa partita', () => { assert.deepEqual(play(42, 'squirtle', true), play(42, 'squirtle', true)); });
+test('Roguemon: solo mosse del proprio tipo e della categoria giusta', () => {
 	for (const id in R.mon) for (const lv of [5, 20, 50]) for (const tm of [0, 1]) {
 		const s = D.species[id], l = C.moves({ id, lv, tm }); assert.equal(l.length, s.t.length);
 		l.forEach((m, i) => { const v = D.moves[m]; assert.equal(v.t, s.t[i]); if (s.b[1] !== s.b[3]) assert.equal(v.c, s.b[1] > s.b[3] ? 'P' : 'S', id + ' ' + m); });

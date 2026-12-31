@@ -1,10 +1,10 @@
 // Creazione della squadra: griglia del Pokédex, 6 posti e scheda di modifica.
 import { D, S, h, icon, typeChip, sprite, pool, fold, store, modal, toast, confirmBox, press, stats50, natureMod, TYPE_IT, TYPE_COLOR, STAT_IT, NATURES } from './data.js';
 import { sfx } from './audio.js';
-import { banned } from './rules.js';
+import { banned, setMoves } from './rules.js';
 
 const pre = id => S.presets[id], itemId = n => Object.keys(D.items).find(k => D.items[k].n === n) || '', abId = n => n.toLowerCase().replace(/[^a-z0-9]/g, '');
-const fresh = id => { const p = pre(id); return { id, moves: [...p.moves], item: itemId(p.item), ability: abId(p.ability), nature: p.nature, evs: [...p.evs], tera: p.tera }; };
+const fresh = (id, o) => { const p = pre(id); return { id, moves: setMoves(p.moves, pool(id), D.species[id], D.moves, o?.items), item: itemId(p.item), ability: abId(p.ability), nature: p.nature, evs: [...p.evs], tera: p.tera }; };
 const valid = t => Array.isArray(t) ? t.filter(p => p && S.presets[p.id]).slice(0, 6).map(p => ({ ...fresh(p.id), ...p, moves: (Array.isArray(p.moves) ? p.moves : []).filter(m => pool(p.id).includes(m)).slice(0, 4) })) : [];
 
 export class Builder {
@@ -43,7 +43,7 @@ export class Builder {
 		if (i >= 0) this.team.splice(i, 1);
 		else {
 			const same = this.team.findIndex(p => D.species[p.id].d === D.species[id].d);
-			if (same >= 0) this.team[same] = fresh(id); else if (this.team.length >= this.opts.size) return toast(`Squadra completa: massimo ${this.opts.size} Pokémon.`); else this.team.push(fresh(id));
+			if (same >= 0) this.team[same] = fresh(id, this.opts); else if (this.team.length >= this.opts.size) return toast(`Squadra completa: massimo ${this.opts.size} Pokémon.`); else this.team.push(fresh(id, this.opts));
 		}
 		this.save();
 	}
@@ -51,7 +51,7 @@ export class Builder {
 	clear() { if (this.team.length) confirmBox('Vuoi togliere tutti i Pokémon dalla squadra?', 'Svuota', () => { this.team = []; this.save(); }); }
 	random() {
 		const ok = [...this.cells.keys()].filter(id => !D.species[id].v && D.species[id].bst > 420), out = [], nums = new Set(); let mega = 0;
-		while (out.length < this.opts.size) { const id = ok[Math.floor(Math.random() * ok.length)], s = D.species[id]; if (nums.has(s.d) || (s.m && mega)) continue; if (s.m) mega = 1; nums.add(s.d); out.push(fresh(id)); }
+		while (out.length < this.opts.size) { const id = ok[Math.floor(Math.random() * ok.length)], s = D.species[id]; if (nums.has(s.d) || (s.m && mega)) continue; if (s.m) mega = 1; nums.add(s.d); out.push(fresh(id, this.opts)); }
 		this.team = out; this.save();
 	}
 	filter() {
@@ -83,7 +83,7 @@ export class Builder {
 						!noItem && h('label.fld', null, h('small', null, 'Strumento'), h('button.pickb', { type: 'button', onclick: () => this.itemPick(box, p, main) }, D.items[p.item]?.i || 'Nessuno')), pick('Natura', 'nature', Object.keys(NATURES).map(n => [n, nat(n)])), !noTera && !/^(ogerpon|terapagos)/.test(p.id) && pick('Teratipo', 'tera', [...Object.keys(D.types), 'Stellar'].map(t => [t, TYPE_IT[t]]))), h('p.hint', null, D.abilities[p.ability]?.x || ''))
 						: h('section', null, h('h3', null, 'Set pronto'), h('dl.setl', null, [['Abilità', D.abilities[c.ability]?.i], ['Strumento', noItem ? 'Non ammesso' : D.items[c.item]?.i || 'Nessuno'], ['Natura', nat(c.nature)], ['Teratipo', noTera ? 'Non ammesso' : TYPE_IT[c.tera]]].map(([a, b]) => h('div', null, h('dt', null, a), h('dd', null, b)))), h('p.hint', null, 'Per cambiare anche questi, crea la stanza con Squadra: Completa.')),
 					h('section', null, h('h3', null, 'Statistiche al livello 50', full && h('span.evs', null, 'EV rimasti ', sum)), bars)),
-				h('footer', null, h('button.btn.ghost', { onclick: () => { this.team.splice(this.team.indexOf(p), 1); close(); } }, 'Togli'), h('button.btn', { onclick: () => { Object.assign(p, fresh(p.id)); main(); } }, 'Ripristina set'), h('button.btn.red', { onclick: () => close() }, 'Fatto')));
+				h('footer', null, h('button.btn.ghost', { onclick: () => { this.team.splice(this.team.indexOf(p), 1); close(); } }, 'Togli'), h('button.btn', { onclick: () => { Object.assign(p, fresh(p.id, this.opts)); main(); } }, 'Ripristina set'), h('button.btn.red', { onclick: () => close() }, 'Fatto')));
 			box.parentNode.scrollTop = 0;
 		};
 		main();

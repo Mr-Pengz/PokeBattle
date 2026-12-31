@@ -1,4 +1,4 @@
-// Rouguemon: regole pure, senza interfaccia. Tutto lo stato è un oggetto salvabile, compreso il generatore casuale.
+// Roguemon: regole pure, senza interfaccia. Tutto lo stato è un oggetto salvabile, compreso il generatore casuale.
 let D, R;
 export const init = (dex, data) => { D = dex; R = data; };
 export const TEAM = 6, ROWS = 7;
@@ -154,7 +154,7 @@ export function enter(run, r, c) {
 	if (n.k === 'catch') run.pending = catchOffer(run, r);
 	else if (n.k === 'item') run.pending = itemOffer(run);
 	else if (n.k === 'tm') run.pending = tmOffer(run);
-	else if (n.k === 'center') { healAll(run); run.pending = { k: 'info', title: 'Centro Pokémon', text: 'La squadra è di nuovo in piena forma!' }; }
+	else if (n.k === 'center') healAll(run); // l'interfaccia lo mostra con un avviso sopra la mappa
 	else if (n.k === 'event') run.pending = { k: 'event', ev: pick(run, Object.keys(EVENTS).filter(e => e !== 'trade' || run.team.length > 1)) };
 	else if (n.k === 'wild') { const f = wildFoe(run, r); run.pending = { k: 'fight', foes: [f], name: 'Selvatico', title: `${sp(f).i} selvatico`, gain: 1 }; }
 	else if (n.k === 'trainer') run.pending = trainer(run, r, n.tr);
